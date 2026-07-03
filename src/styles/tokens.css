@@ -1,329 +1,135 @@
-/*
-  Close CRM SaaS UI — Design Tokens
-  Source: Figma file hXiQ7QVZMU9NzGYH1VDHG8 / Close - Sales CRM SaaS UI (Community)
-  Target stack: Next.js 16, React 19, TypeScript 5, Tailwind CSS 4, Radix UI
-
-  Usage:
-  1. Save as /src/styles/tokens.css
-  2. Import in app/globals.css after Tailwind:
-     @import "tailwindcss";
-     @import "../styles/tokens.css";
-*/
+/* RTX CRM Expansão — Tokens v2 (direção visual 2026-07-03: docs/design/ui-direcao-visual.md)
+   Flat corporativo: radius 0, sem sombras, Eerie Black #1b1b1b, 3 temas via [data-theme]. */
 
 :root {
-  /* Font */
   --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 
-  /* Core surfaces */
-  --color-app-bg: #f9f9f9;
-  --color-surface: #ffffff;
-  --color-surface-subtle: #f9f9f9;
-  --color-surface-muted: #f2f2f2;
-  --color-surface-control: #f1f1f1;
-  --color-surface-selected: #e5f3ff;
+  /* Escalas (inalteradas do v1) */
+  --text-xs: 10px; --text-sm: 12px; --text-md: 14px; --text-lg: 16px; --text-xl: 20px; --text-2xl: 24px;
+  --tracking-md: 0.28px; --tracking-lg: 0.48px;
+  --font-regular: 400; --font-medium: 500; --font-semibold: 600; --font-bold: 700;
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-5: 20px;
+  --space-6: 24px; --space-8: 32px; --space-10: 40px; --space-12: 48px;
+  --layout-sidebar-expanded: 256px; --layout-sidebar-collapsed: 68px;
+  --layout-topbar-height: 58px; --layout-page-header-height: 88px;
+  --layout-filter-height: 32px; --layout-table-row-height: 34px;
+  --size-icon-sm: 16px; --size-icon-md: 20px; --size-avatar: 34px;
+  --size-control-height: 32px; --size-input-height: 36px;
 
-  /* Dark navigation */
-  --color-sidebar: #191919;
-  --color-sidebar-top: #000000;
-  --color-sidebar-active: #2e2e2e;
-  --color-sidebar-border: #474747;
-  --color-sidebar-text: #c6c6c6;
-  --color-sidebar-text-active: #ffffff;
-  --color-sidebar-text-muted: #919191;
+  /* FLAT: sem radius, sem sombra — em NENHUM componente */
+  --radius: 0px;
+  --shadow: none;
 
-  /* Text */
-  --color-text: #2e2e2e;
-  --color-text-secondary: #5e5e5e;
-  --color-text-tertiary: #767676;
-  --color-text-muted: #919191;
-  --color-text-soft: #9095a1;
-  --color-text-inverse: #ffffff;
-  --color-text-inverse-soft: #e2e2e2;
-
-  /* Brand/accent */
-  --color-primary: #3780b7;
-  --color-primary-hover: #2f6f9f;
-  --color-primary-soft: #e5f3ff;
-  --color-warning: #fbcc09;
-  --color-success: #2fb344;
-  --color-danger: #e5484d;
-
-  /* Borders */
-  --color-border: #e2e2e2;
-  --color-border-subtle: #f1f1f1;
-  --color-border-soft: #f2f2f2;
-  --color-border-avatar: #e5e5e5;
-  --color-border-dark: #474747;
-
-  /* Shadow */
-  --shadow-button: 0 4px 2px rgba(226, 226, 226, 0.20);
-  --shadow-card: 0 4px 4px rgba(0, 0, 0, 0.04);
-  --shadow-dropdown: 0 4px 8px rgba(0, 0, 0, 0.12);
-
-  /* Radius */
-  --radius-none: 0px;
-  --radius-xs: 4px;
-  --radius-sm: 8px;
-  --radius-md: 12px;
-  --radius-lg: 16px;
-  --radius-full: 999px;
-
-  /* Spacing scale */
-  --space-0: 0px;
-  --space-1: 4px;
-  --space-2: 8px;
-  --space-3: 12px;
-  --space-3-5: 14px;
-  --space-4: 16px;
-  --space-4-5: 18px;
-  --space-5: 20px;
-  --space-6: 24px;
-  --space-7: 28px;
-  --space-8: 32px;
-  --space-10: 40px;
-  --space-12: 48px;
-
-  /* Layout */
-  --layout-sidebar-expanded: 256px;
-  --layout-sidebar-collapsed: 68px;
-  --layout-desktop-width: 1440px;
-  --layout-content-expanded: 1184px;
-  --layout-content-collapsed: 1372px;
-  --layout-topbar-height: 58px;
-  --layout-page-header-height: 88px;
-  --layout-filter-height: 32px;
-  --layout-table-row-height: 34px;
-
-  /* Component sizing */
-  --size-icon-sm: 16px;
-  --size-icon-md: 20px;
-  --size-icon-lg: 24px;
-  --size-avatar: 34px;
-  --size-search-height: 42px;
-  --size-button-height: 32px;
-  --size-sidebar-item-height: 34px;
-  --size-subnav-item-height: 24px;
-  --size-metric-card-width: 178px;
-  --size-metric-card-height: 160px;
-  --size-leaderboard-width: 328px;
-  --size-opportunity-card-width: 336px;
-
-  /* Typography */
-  --text-xs: 10px;
-  --text-sm: 12px;
-  --text-md: 14px;
-  --text-lg: 16px;
-  --text-xl: 20px;
-  --text-2xl: 24px;
-
-  --leading-tight: 1.2;
-  --leading-normal: 1.4;
-  --leading-account: 22px;
-
-  --tracking-normal: 0px;
-  --tracking-md: 0.28px;
-  --tracking-lg: 0.48px;
-
-  --font-regular: 400;
-  --font-medium: 500;
-  --font-semibold: 600;
-  --font-bold: 700;
+  /* Paleta bruta */
+  --eerie: #1b1b1b;
+  --accent-blue: #3780b7;
 }
 
-/* Tailwind CSS 4 theme bridge */
+/* ===== TEMA 1 (default): conteúdo claro + sidebar preta ===== */
+:root, [data-theme="light"] {
+  --bg-app: #f7f7f7;
+  --bg-surface: #ffffff;
+  --bg-surface-raised: #ffffff;
+  --bg-control: #f1f1f1;
+  --bg-sidebar: var(--eerie);
+  --bg-sidebar-top: #000000;
+  --bg-sidebar-active: #2e2e2e;
+  --text: #2e2e2e;
+  --text-secondary: #5e5e5e;
+  --text-muted: #8a8a8a;
+  --text-inverse: #ffffff;
+  --text-sidebar: #c6c6c6;
+  --text-sidebar-muted: #919191;
+  --text-sidebar-active: #ffffff;
+  --border: #e2e2e2;
+  --border-strong: #cfcfcf;
+  --border-sidebar: #3a3a3a;
+  --accent: var(--accent-blue);
+  --accent-hover: #2f6f9f;
+  --danger: #b3261e; --success: #1e7d32; --warning: #b58900;
+  --dot-grid-color: rgba(27, 27, 27, 0.08);
+}
+
+/* ===== TEMA 2: conteúdo escuro + sidebar branca ===== */
+[data-theme="inverted"] {
+  --bg-app: var(--eerie);
+  --bg-surface: #212121;
+  --bg-surface-raised: #242424;
+  --bg-control: #2a2a2a;
+  --bg-sidebar: #ffffff;
+  --bg-sidebar-top: #f1f1f1;
+  --bg-sidebar-active: #e8e8e8;
+  --text: #ececec;
+  --text-secondary: #b0b0b0;
+  --text-muted: #8a8a8a;
+  --text-inverse: #1b1b1b;
+  --text-sidebar: #4a4a4a;
+  --text-sidebar-muted: #767676;
+  --text-sidebar-active: #1b1b1b;
+  --border: #333333;
+  --border-strong: #454545;
+  --border-sidebar: #e2e2e2;
+  --accent: #5f9fd0;
+  --accent-hover: #7db4dd;
+  --danger: #e5484d; --success: #46a758; --warning: #d4b106;
+  --dot-grid-color: rgba(255, 255, 255, 0.07);
+}
+
+/* ===== TEMA 3: tudo escuro ===== */
+[data-theme="dark"] {
+  --bg-app: var(--eerie);
+  --bg-surface: #212121;
+  --bg-surface-raised: #242424;
+  --bg-control: #2a2a2a;
+  --bg-sidebar: var(--eerie);
+  --bg-sidebar-top: #000000;
+  --bg-sidebar-active: #2e2e2e;
+  --text: #ececec;
+  --text-secondary: #b0b0b0;
+  --text-muted: #8a8a8a;
+  --text-inverse: #1b1b1b;
+  --text-sidebar: #c6c6c6;
+  --text-sidebar-muted: #919191;
+  --text-sidebar-active: #ffffff;
+  --border: #333333;
+  --border-strong: #454545;
+  --border-sidebar: #3a3a3a;
+  --accent: #5f9fd0;
+  --accent-hover: #7db4dd;
+  --danger: #e5484d; --success: #46a758; --warning: #d4b106;
+  --dot-grid-color: rgba(255, 255, 255, 0.07);
+}
+
 @theme inline {
   --font-sans: var(--font-sans);
-
-  --color-app: var(--color-app-bg);
-  --color-surface: var(--color-surface);
-  --color-surface-subtle: var(--color-surface-subtle);
-  --color-surface-muted: var(--color-surface-muted);
-  --color-control: var(--color-surface-control);
-  --color-selected: var(--color-surface-selected);
-
-  --color-sidebar: var(--color-sidebar);
-  --color-sidebar-top: var(--color-sidebar-top);
-  --color-sidebar-active: var(--color-sidebar-active);
-  --color-sidebar-border: var(--color-sidebar-border);
-
-  --color-text: var(--color-text);
-  --color-text-secondary: var(--color-text-secondary);
-  --color-text-tertiary: var(--color-text-tertiary);
-  --color-text-muted: var(--color-text-muted);
-  --color-primary: var(--color-primary);
-  --color-warning: var(--color-warning);
-  --color-border: var(--color-border);
-  --color-border-subtle: var(--color-border-subtle);
-
-  --radius-xs: var(--radius-xs);
-  --radius-sm: var(--radius-sm);
-  --radius-md: var(--radius-md);
-  --radius-lg: var(--radius-lg);
-  --radius-full: var(--radius-full);
-
-  --shadow-button: var(--shadow-button);
-  --shadow-card: var(--shadow-card);
-  --shadow-dropdown: var(--shadow-dropdown);
+  --color-app: var(--bg-app);
+  --color-surface: var(--bg-surface);
+  --color-raised: var(--bg-surface-raised);
+  --color-control: var(--bg-control);
+  --color-sidebar: var(--bg-sidebar);
+  --color-body: var(--text);
+  --color-secondary: var(--text-secondary);
+  --color-muted: var(--text-muted);
+  --color-line: var(--border);
+  --color-line-strong: var(--border-strong);
+  --color-accent: var(--accent);
+  --color-danger: var(--danger);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --radius-none: 0px;
 }
 
-/* Optional semantic helpers. Use these to keep Codex implementation close to the Figma system. */
 @layer base {
-  html {
-    font-family: var(--font-sans);
-    background: var(--color-app-bg);
-    color: var(--color-text);
-  }
-
-  body {
-    margin: 0;
-    background: var(--color-app-bg);
-    color: var(--color-text);
-    font-family: var(--font-sans);
-    font-size: var(--text-md);
-    line-height: var(--leading-normal);
-  }
+  html { font-family: var(--font-sans); background: var(--bg-app); color: var(--text); }
+  body { margin: 0; background: var(--bg-app); color: var(--text);
+         font-size: var(--text-md); line-height: 1.4; }
+  * { border-radius: 0 !important; box-shadow: none !important; } /* trava flat global */
+  input, button, select, textarea { font-family: inherit; }
 }
 
 @layer components {
-  .ds-shell {
-    min-height: 100vh;
-    background: var(--color-app-bg);
-    color: var(--color-text);
-  }
-
-  .ds-sidebar {
-    background: var(--color-sidebar);
-    color: var(--color-sidebar-text);
-    border-right: 0;
-  }
-
-  .ds-sidebar-expanded {
-    width: var(--layout-sidebar-expanded);
-  }
-
-  .ds-sidebar-collapsed {
-    width: var(--layout-sidebar-collapsed);
-  }
-
-  .ds-sidebar-account {
-    height: 57px;
-    background: var(--color-sidebar-top);
-    padding: 10px 26px 10px 16px;
-  }
-
-  .ds-sidebar-item {
-    height: var(--size-sidebar-item-height);
-    border-radius: var(--radius-full);
-    padding: 0 12px;
-    color: var(--color-sidebar-text);
-    font-size: var(--text-md);
-    font-weight: var(--font-medium);
-  }
-
-  .ds-sidebar-item-active {
-    background: var(--color-sidebar-active);
-    color: var(--color-sidebar-text-active);
-  }
-
-  .ds-topbar {
-    min-height: var(--layout-topbar-height);
-    background: var(--color-surface);
-    border-bottom: 1px solid var(--color-border);
-  }
-
-  .ds-page-header {
-    min-height: var(--layout-page-header-height);
-    background: var(--color-surface);
-    border-top: 1px solid var(--color-border-soft);
-    border-bottom: 1px solid var(--color-border-soft);
-  }
-
-  .ds-searchbox {
-    height: var(--size-search-height);
-    border-radius: var(--radius-sm);
-    background: var(--color-surface-control);
-    color: var(--color-text-tertiary);
-  }
-
-  .ds-button {
-    height: var(--size-button-height);
-    border: 1px solid var(--color-border);
-    background: var(--color-surface);
-    border-radius: var(--radius-full);
-    box-shadow: var(--shadow-button);
-    color: var(--color-text);
-    font-size: var(--text-md);
-    font-weight: var(--font-medium);
-  }
-
-  .ds-button-primary {
-    height: var(--size-button-height);
-    border: 1px solid var(--color-primary);
-    background: var(--color-primary);
-    border-radius: var(--radius-full);
-    color: var(--color-text-inverse);
-    font-size: var(--text-md);
-    font-weight: var(--font-medium);
-  }
-
-  .ds-card {
-    background: var(--color-surface);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-xs);
-  }
-
-  .ds-card-elevated {
-    background: var(--color-surface);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-sm);
-    box-shadow: var(--shadow-card);
-  }
-
-  .ds-metric-card {
-    width: var(--size-metric-card-width);
-    height: var(--size-metric-card-height);
-    padding: 20px 16px;
-    background: var(--color-surface);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-xs);
-  }
-
-  .ds-table {
-    width: 100%;
-    background: var(--color-surface);
-    border-collapse: collapse;
-    font-size: var(--text-md);
-  }
-
-  .ds-table-header {
-    height: var(--layout-table-row-height);
-    background: var(--color-surface-subtle);
-    border-bottom: 1px solid var(--color-border);
-    color: var(--color-text);
-    font-weight: var(--font-bold);
-  }
-
-  .ds-table-row {
-    height: var(--layout-table-row-height);
-    border-bottom: 1px solid var(--color-border-subtle);
-  }
-
-  .ds-badge {
-    min-height: 22px;
-    padding: 3px 8px;
-    border-radius: var(--radius-full);
-    background: var(--color-warning);
-    color: var(--color-text);
-    font-size: var(--text-sm);
-    font-weight: var(--font-semibold);
-    text-transform: uppercase;
-    letter-spacing: var(--tracking-normal);
-  }
-
-  .ds-dropdown-menu {
-    background: var(--color-surface);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-sm);
-    box-shadow: var(--shadow-dropdown);
+  .bg-dot-grid {
+    background-image: radial-gradient(circle, var(--dot-grid-color) 1px, transparent 1px);
+    background-size: 24px 24px;
   }
 }
