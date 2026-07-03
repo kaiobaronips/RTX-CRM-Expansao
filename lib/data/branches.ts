@@ -9,6 +9,7 @@ export type CreateBranchInput = {
   startDate: string; // YYYY-MM-DD
   executiveId?: string | null;
   monthlyTargets: number[]; // deve ter 24 posições
+  actorId: string | null; // profiles.id de quem executou a ação (auditoria)
 };
 
 export async function createBranchWithGoals(
@@ -32,8 +33,8 @@ export async function createBranchWithGoals(
         values (${branch.id}, ${g.periodType}, ${g.periodStart}, ${g.periodEnd}, ${g.targetAmount})`;
     }
     await tx`
-      insert into public.audit_logs (resource, resource_id, action, new_value)
-      values ('branches', ${branch.id}, 'create', ${tx.json({ name: input.name, tier: input.tier })})`;
+      insert into public.audit_logs (user_id, resource, resource_id, action, new_value)
+      values (${input.actorId}, 'branches', ${branch.id}, 'create', ${tx.json({ name: input.name, tier: input.tier })})`;
     return { branchId: branch.id, goalsCreated: rows.length };
   });
 }

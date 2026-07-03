@@ -58,8 +58,9 @@ create policy perms_admin on public.permissions for all to authenticated using (
 create policy products_read on public.products for select to authenticated using (true);
 create policy products_admin on public.products for all to authenticated using (public.is_admin()) with check (public.is_admin());
 
--- profiles: cada um lê o próprio; admin lê/gere todos
+-- profiles: cada um lê o próprio; direção lê todos; admin lê/gere todos
 create policy profiles_self on public.profiles for select to authenticated using (id = auth.uid() or public.is_admin());
+create policy profiles_direction_read on public.profiles for select to authenticated using (public.is_direction_or_admin());
 create policy profiles_admin on public.profiles for all to authenticated using (public.is_admin()) with check (public.is_admin());
 
 -- branches: admin all; direction read all; executive read só as suas
@@ -85,6 +86,6 @@ create policy goals_read on public.goals for select to authenticated
 create policy goals_update_direction on public.goals for update to authenticated
   using (public.is_direction_or_admin()) with check (public.is_direction_or_admin());
 
--- audit_logs: só admin lê; inserção liberada para autenticados (gravada pela app)
-create policy audit_admin_read on public.audit_logs for select to authenticated using (public.is_admin());
+-- audit_logs: direção e admin leem; inserção liberada para autenticados (gravada pela app)
+create policy audit_admin_read on public.audit_logs for select to authenticated using (public.is_direction_or_admin());
 create policy audit_insert on public.audit_logs for insert to authenticated with check (user_id = auth.uid());

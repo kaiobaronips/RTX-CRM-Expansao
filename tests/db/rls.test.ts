@@ -155,6 +155,31 @@ describe("RLS anon — negado sem jwt", () => {
   });
 });
 
+describe("RLS Diretoria — leitura de audit_logs e profiles (Fix 3)", () => {
+  it("direction lê audit_logs; executivo NÃO lê audit_logs", async () => {
+    const marker = randomUUID();
+    try {
+      await sql`insert into public.audit_logs (user_id, resource, resource_id, action) values (${dirUserId},'branches',${marker},'create')`;
+
+      const asDirection = await asUser(dirUserId, (tx) => tx`select id from public.audit_logs where resource_id=${marker}`);
+      expect(asDirection.length).toBe(1);
+
+      const asExec = await asUser(execUserId, (tx) => tx`select id from public.audit_logs where resource_id=${marker}`);
+      expect(asExec.length).toBe(0);
+    } finally {
+      await sql`delete from public.audit_logs where resource_id=${marker}`;
+    }
+  });
+
+  it("direction lê profiles de outro usuário; executivo NÃO lê profiles de outro usuário", async () => {
+    const asDirection = await asUser(dirUserId, (tx) => tx`select id from public.profiles where id=${execUserId}`);
+    expect(asDirection.length).toBe(1);
+
+    const asExec = await asUser(execUserId, (tx) => tx`select id from public.profiles where id=${dirUserId}`);
+    expect(asExec.length).toBe(0);
+  });
+});
+
 describe("RLS audit_logs — forja bloqueada (Fix 1)", () => {
   it("executivo NÃO grava log com user_id de outro usuário; grava com o próprio uid", async () => {
     // Sem RETURNING: audit_logs é write-only para não-admin (SELECT só admin);
