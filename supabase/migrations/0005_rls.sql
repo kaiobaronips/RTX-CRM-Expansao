@@ -15,12 +15,29 @@ returns setof uuid language sql stable security definer set search_path = public
   select e.branch_id from public.executives e where e.user_id = auth.uid();
 $$;
 
-create or replace function public.is_admin() returns boolean language sql stable as $$
+create or replace function public.is_admin()
+returns boolean language sql stable security definer set search_path = public as $$
   select public.current_role_name() = 'admin';
 $$;
-create or replace function public.is_direction_or_admin() returns boolean language sql stable as $$
+create or replace function public.is_direction_or_admin()
+returns boolean language sql stable security definer set search_path = public as $$
   select public.current_role_name() in ('admin','direction');
 $$;
+
+-- Least privilege: funções security definer não devem ser executáveis por anon/public
+-- (o Supabase concede execute a anon via default privileges; por isso revogamos de anon também)
+revoke execute on function
+  public.current_role_name(),
+  public.current_executive_branch_ids(),
+  public.is_admin(),
+  public.is_direction_or_admin()
+from public, anon;
+grant execute on function
+  public.current_role_name(),
+  public.current_executive_branch_ids(),
+  public.is_admin(),
+  public.is_direction_or_admin()
+to authenticated;
 
 -- Habilitar RLS
 alter table public.profiles     enable row level security;
@@ -70,4 +87,4 @@ create policy goals_update_direction on public.goals for update to authenticated
 
 -- audit_logs: só admin lê; inserção liberada para autenticados (gravada pela app)
 create policy audit_admin_read on public.audit_logs for select to authenticated using (public.is_admin());
-create policy audit_insert on public.audit_logs for insert to authenticated with check (true);
+create policy audit_insert on public.audit_logs for insert to authenticated with check (user_id = auth.uid());
