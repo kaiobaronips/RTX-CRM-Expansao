@@ -8,6 +8,7 @@ const url = process.env.SUPABASE_URL ?? "http://127.0.0.1:54321";
 const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
 const dbUrl = process.env.SUPABASE_DB_URL ?? "postgresql://postgres:postgres@127.0.0.1:54322/postgres";
 const email = process.env.ADMIN_EMAIL ?? "admin@rtx.local";
+const generatedPassword = !process.env.ADMIN_PASSWORD;
 const password = process.env.ADMIN_PASSWORD ?? crypto.randomUUID().slice(0, 12);
 if (!key) { console.error("SUPABASE_SERVICE_ROLE_KEY obrigatório"); process.exit(1); }
 
@@ -25,4 +26,9 @@ await sql`insert into public.profiles (id, name, email, role_id)
           values (${userId}, 'Administrador Geral', ${email}, ${role.id})
           on conflict (id) do update set role_id = ${role.id}, status = 'active'`;
 await sql.end();
-console.log(`Admin pronto: ${email} / senha: ${password}`);
+// Segurança: nunca ecoar senha vinda do ambiente (só a gerada, que o operador precisa conhecer).
+console.log(
+  generatedPassword
+    ? `Admin pronto: ${email} / senha gerada: ${password}`
+    : `Admin pronto: ${email} (senha definida via ADMIN_PASSWORD — não exibida)`,
+);
