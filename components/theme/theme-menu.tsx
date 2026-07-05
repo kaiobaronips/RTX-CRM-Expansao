@@ -1,18 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import { THEMES, THEME_COOKIE, type Theme } from "@/lib/theme";
+import { THEMES, type Theme } from "@/lib/theme";
+import { applyTheme } from "@/lib/apply-theme";
 
 const LABELS: Record<Theme, string> = {
   light: "Claro + sidebar preta",
   inverted: "Escuro + sidebar branca",
   dark: "Escuro total",
 };
-
-function applyTheme(theme: Theme) {
-  document.documentElement.dataset.theme = theme;
-  document.cookie = `${THEME_COOKIE}=${theme}; path=/; max-age=31536000; samesite=lax`;
-}
 
 type Props = {
   onBack: () => void;

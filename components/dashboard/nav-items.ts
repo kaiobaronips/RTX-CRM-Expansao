@@ -9,5 +9,5 @@ export const NAV_ITEMS: NavItem[] = [
   { label: "Executivos", href: "/executives", enabled: true },
   { label: "Assessores", href: "/advisors", enabled: true },
   { label: "Relatórios", href: "/reports", enabled: false }, // M5
-  { label: "Configurações", href: "/settings", enabled: false }, // B2
+  { label: "Configurações", href: "/settings", enabled: true },
 ];
