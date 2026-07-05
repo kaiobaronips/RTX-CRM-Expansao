@@ -59,10 +59,22 @@ export async function createUser(
     return { error: "Não foi possível criar o usuário. Tente novamente." };
   }
 
+  // Desfaz o usuário de auth criado para não deixar uma conta órfã sem
+  // profile. Best-effort: se o rollback também falhar, loga para o órfão
+  // ficar visível e ser removido manualmente.
+  async function rollbackAuthUser(userId: string) {
+    try {
+      const { error } = await admin.auth.admin.deleteUser(userId);
+      if (error) console.error("createUser: rollback deleteUser falhou:", error);
+    } catch (err) {
+      console.error("createUser: rollback deleteUser falhou:", err);
+    }
+  }
+
   const { data: roleRow } = await admin.from("roles").select("id").eq("name", role).single();
   if (!roleRow) {
     console.error("createUser: papel não encontrado no banco:", role);
-    await admin.auth.admin.deleteUser(created.user.id);
+    await rollbackAuthUser(created.user.id);
     return { error: "Papel inválido." };
   }
 
@@ -71,12 +83,12 @@ export async function createUser(
     name,
     email,
     role_id: roleRow.id,
+    status: "active",
   });
 
   if (profileError) {
     console.error("createUser: insert em profiles falhou:", profileError);
-    // Desfaz o usuário de auth criado para não deixar uma conta órfã sem profile.
-    await admin.auth.admin.deleteUser(created.user.id);
+    await rollbackAuthUser(created.user.id);
     return { error: "Não foi possível criar o usuário. Tente novamente." };
   }
 

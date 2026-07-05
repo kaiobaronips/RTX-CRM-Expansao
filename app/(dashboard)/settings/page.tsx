@@ -1,5 +1,7 @@
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { getCurrentProfile } from "@/lib/auth/session";
+import { DEFAULT_THEME, THEME_COOKIE, isTheme } from "@/lib/theme";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { Panel } from "@/components/ui/panel";
 import { Chip } from "@/components/ui/chip";
@@ -38,6 +40,12 @@ export default async function SettingsPage() {
   if (!profile || profile.role !== "admin") {
     redirect("/dashboard");
   }
+
+  // Tema atual via cookie (SSR-safe): ThemeSection não pode ler `document` no
+  // initializer porque este componente renderiza no servidor em toda request.
+  const cookieStore = await cookies();
+  const rawTheme = cookieStore.get(THEME_COOKIE)?.value;
+  const initialTheme = isTheme(rawTheme) ? rawTheme : DEFAULT_THEME;
 
   const supabase = await createServerSupabase();
 
@@ -133,7 +141,7 @@ export default async function SettingsPage() {
         </Panel>
 
         <Panel title="Tema">
-          <ThemeSection />
+          <ThemeSection initialTheme={initialTheme} />
         </Panel>
 
         <Panel title="Auditoria">

@@ -11,10 +11,13 @@ const LABELS: Record<Theme, string> = {
   dark: "Escuro total",
 };
 
-export function ThemeSection() {
-  const [active, setActive] = useState<Theme>(
-    () => (document.documentElement.dataset.theme as Theme | undefined) ?? "light",
-  );
+type Props = {
+  /** Tema atual lido do cookie no servidor (page.tsx) — evita acesso a `document` durante SSR. */
+  initialTheme: Theme;
+};
+
+export function ThemeSection({ initialTheme }: Props) {
+  const [active, setActive] = useState<Theme>(initialTheme);
 
   function handleSelect(theme: Theme) {
     applyTheme(theme);
