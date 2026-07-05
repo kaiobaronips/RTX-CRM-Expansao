@@ -5,21 +5,10 @@ import { Panel } from "@/components/ui/panel";
 import { Chip } from "@/components/ui/chip";
 import { DataTable, type DataTableColumn } from "@/components/ui/data-table";
 import { NewBranchDialog } from "./new-branch-dialog";
+import { BRANCH_STATUS_LABELS, BRANCH_STATUS_TONES } from "./status";
 
 const currency = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
 const dateFmt = new Intl.DateTimeFormat("pt-BR");
-
-const STATUS_LABELS: Record<string, string> = {
-  planning: "Planejamento",
-  deployment: "Implantação",
-  active: "Ativa",
-};
-
-const STATUS_TONES: Record<string, "neutral" | "success" | "warning"> = {
-  planning: "neutral",
-  deployment: "warning",
-  active: "success",
-};
 
 type BranchRow = {
   id: string;
@@ -94,8 +83,8 @@ export default async function BranchesPage() {
       key: "status",
       header: "Status",
       render: (r) => (
-        <Chip tone={STATUS_TONES[r.status] ?? "neutral"}>
-          {STATUS_LABELS[r.status] ?? r.status}
+        <Chip tone={BRANCH_STATUS_TONES[r.status] ?? "neutral"}>
+          {BRANCH_STATUS_LABELS[r.status] ?? r.status}
         </Chip>
       ),
     },
