@@ -16,8 +16,10 @@ function parseTier(value: FormDataEntryValue | null): "A" | "B" | "C" | null {
   return value === "A" || value === "B" || value === "C" ? value : null;
 }
 
-function parseStatus(value: FormDataEntryValue | null): "planning" | "deployment" | "active" {
-  return value === "deployment" || value === "active" ? value : "planning";
+function parseStatus(
+  value: FormDataEntryValue | null,
+): "planning" | "deployment" | "active" | null {
+  return value === "planning" || value === "deployment" || value === "active" ? value : null;
 }
 
 export async function createBranch(
@@ -45,7 +47,9 @@ export async function createBranch(
   if (!name) return { error: "Informe o nome da praça." };
   if (stateRaw && !UFS.has(stateRaw)) return { error: "Estado inválido." };
   if (!tier) return { error: "Selecione a classe da praça." };
-  if (!startDate || Number.isNaN(Date.parse(startDate))) {
+  if (!status) return { error: "Selecione o status operacional." };
+  // Formato estrito YYYY-MM-DD: buildMonthlyGoalRows faz split("-") e Date.parse aceita formatos ambíguos.
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(startDate) || Number.isNaN(Date.parse(startDate))) {
     return { error: "Informe a data de início." };
   }
 
@@ -73,7 +77,8 @@ export async function createBranch(
       monthlyTargets,
       actorId,
     });
-  } catch {
+  } catch (err) {
+    console.error("createBranch falhou:", err);
     return { error: "Não foi possível criar a praça. Tente novamente." };
   }
 
