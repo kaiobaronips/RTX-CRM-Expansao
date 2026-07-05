@@ -6,8 +6,8 @@ export const NAV_ITEMS: NavItem[] = [
   { label: "CRM", href: "/crm", enabled: false }, // M2
   { label: "Pipeline", href: "/pipeline", enabled: false }, // M3
   { label: "Leads", href: "/leads", enabled: false }, // M2
-  { label: "Executivos", href: "/executives", enabled: false }, // B2
-  { label: "Assessores", href: "/advisors", enabled: false }, // B2
+  { label: "Executivos", href: "/executives", enabled: true },
+  { label: "Assessores", href: "/advisors", enabled: true },
   { label: "Relatórios", href: "/reports", enabled: false }, // M5
   { label: "Configurações", href: "/settings", enabled: false }, // B2
 ];
