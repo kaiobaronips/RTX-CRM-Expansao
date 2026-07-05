@@ -136,7 +136,7 @@ export async function updateAdvisor(
     .eq("id", id)
     .single();
 
-  const { error } = await supabase
+  const { data: updated, error } = await supabase
     .from("advisors")
     .update({
       name: parsed.name,
@@ -146,12 +146,21 @@ export async function updateAdvisor(
       onboarding_start_date: parsed.onboardingStartDate,
       commission_rate: parsed.commissionRate,
     })
-    .eq("id", id);
+    .eq("id", id)
+    .select("id");
 
   if (error) {
     console.error("updateAdvisor falhou:", error);
     if (isPermissionError(error)) return { error: "Sem permissão para esta praça." };
     return { error: "Não foi possível atualizar o assessor. Tente novamente." };
+  }
+
+  // RLS em UPDATE filtra silenciosamente pelo USING da policy (retorna zero
+  // linhas SEM erro — o 42501 só dispara em WITH CHECK/INSERT). Zero linhas
+  // atualizadas = sem permissão sobre este assessor: não registrar auditoria
+  // nem revalidar/retornar sucesso.
+  if ((updated ?? []).length === 0) {
+    return { error: "Sem permissão para esta praça." };
   }
 
   await logAudit(supabase, {

@@ -44,6 +44,7 @@ export function AdvisorDialog({ branches, executives, advisor }: Props) {
   const [open, setOpen] = useState(false);
   const [state, formAction] = useActionState(action, INITIAL_STATE);
   const [branchId, setBranchId] = useState(advisor?.branch_id ?? "");
+  const [executiveId, setExecutiveId] = useState(advisor?.executive_id ?? "");
 
   // Reset/close em resposta ao sucesso da action, ajustado durante o render
   // (mesmo padrão de new-branch-dialog.tsx: evita o round-trip de um useEffect).
@@ -52,7 +53,17 @@ export function AdvisorDialog({ branches, executives, advisor }: Props) {
     setLastHandledState(state);
     if (state.ok) {
       setOpen(false);
+      // Reset dos selects controlados para os defaults (no modo criação,
+      // reabrir o dialog não deve manter a última praça/executivo escolhidos).
+      setBranchId(advisor?.branch_id ?? "");
+      setExecutiveId(advisor?.executive_id ?? "");
     }
+  }
+
+  function handleBranchChange(nextBranchId: string) {
+    setBranchId(nextBranchId);
+    // Executivo depende da praça: trocar a praça invalida a seleção anterior.
+    setExecutiveId("");
   }
 
   const executivesForBranch = useMemo(
@@ -93,7 +104,7 @@ export function AdvisorDialog({ branches, executives, advisor }: Props) {
                   name="branchId"
                   required
                   value={branchId}
-                  onChange={(e) => setBranchId(e.target.value)}
+                  onChange={(e) => handleBranchChange(e.target.value)}
                   className={SELECT_CLASS}
                 >
                   <option value="" disabled>Selecione…</option>
@@ -107,7 +118,8 @@ export function AdvisorDialog({ branches, executives, advisor }: Props) {
                 <select
                   id="executiveId"
                   name="executiveId"
-                  defaultValue={advisor?.executive_id ?? ""}
+                  value={executiveId}
+                  onChange={(e) => setExecutiveId(e.target.value)}
                   className={SELECT_CLASS}
                   disabled={!branchId}
                 >
