@@ -59,11 +59,18 @@ export function UserDialog() {
             </Field>
 
             <Field label="E-mail" htmlFor="email">
-              <Input id="email" name="email" type="email" required />
+              <Input id="email" name="email" type="email" autoComplete="off" required />
             </Field>
 
             <Field label="Senha temporária" htmlFor="password" hint="Mínimo de 8 caracteres.">
-              <Input id="password" name="password" type="password" minLength={8} required />
+              <Input
+                id="password"
+                name="password"
+                type="password"
+                autoComplete="new-password"
+                minLength={8}
+                required
+              />
             </Field>
 
             <Field label="Papel" htmlFor="role">

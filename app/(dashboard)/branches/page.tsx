@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { accumulatedTarget } from "@/lib/formulas/goals";
+import { formatDateBR } from "@/lib/format";
 import { Panel } from "@/components/ui/panel";
 import { Chip } from "@/components/ui/chip";
 import { DataTable, type DataTableColumn } from "@/components/ui/data-table";
@@ -8,7 +9,6 @@ import { NewBranchDialog } from "./new-branch-dialog";
 import { BRANCH_STATUS_LABELS, BRANCH_STATUS_TONES } from "./status";
 
 const currency = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
-const dateFmt = new Intl.DateTimeFormat("pt-BR");
 
 type BranchRow = {
   id: string;
@@ -92,7 +92,7 @@ export default async function BranchesPage() {
     {
       key: "start_date",
       header: "Início",
-      render: (r) => (r.start_date ? dateFmt.format(new Date(r.start_date)) : "—"),
+      render: (r) => formatDateBR(r.start_date),
     },
     {
       key: "goalTotal24",

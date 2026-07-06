@@ -1,11 +1,10 @@
 import { createServerSupabase } from "@/lib/supabase/server";
+import { formatDateBR } from "@/lib/format";
 import { Panel } from "@/components/ui/panel";
 import { Chip } from "@/components/ui/chip";
 import { DataTable, type DataTableColumn } from "@/components/ui/data-table";
 import { AdvisorDialog, type AdvisorRecord } from "./advisor-dialog";
 import { ADVISOR_STATUS_LABELS, ADVISOR_STATUS_TONES, formatAdvisorCommission } from "./status";
-
-const dateFmt = new Intl.DateTimeFormat("pt-BR");
 
 type AdvisorRow = AdvisorRecord & {
   branchName: string;
@@ -52,8 +51,7 @@ export default async function AdvisorsPage() {
     {
       key: "onboarding_start_date",
       header: "Entrada",
-      render: (r) =>
-        r.onboarding_start_date ? dateFmt.format(new Date(r.onboarding_start_date)) : "—",
+      render: (r) => formatDateBR(r.onboarding_start_date),
     },
     {
       key: "commission_rate",

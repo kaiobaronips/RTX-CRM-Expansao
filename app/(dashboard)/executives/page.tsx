@@ -1,4 +1,5 @@
 import { createServerSupabase } from "@/lib/supabase/server";
+import { formatDateBR } from "@/lib/format";
 import { Panel } from "@/components/ui/panel";
 import { Chip } from "@/components/ui/chip";
 import { DataTable, type DataTableColumn } from "@/components/ui/data-table";
@@ -9,8 +10,6 @@ import {
   PERFORMANCE_STATUS_LABELS,
   PERFORMANCE_STATUS_TONES,
 } from "./status";
-
-const dateFmt = new Intl.DateTimeFormat("pt-BR");
 
 type ExecutiveRow = ExecutiveRecord & {
   branchName: string;
@@ -62,7 +61,7 @@ export default async function ExecutivesPage() {
     {
       key: "start_date",
       header: "Início",
-      render: (r) => (r.start_date ? dateFmt.format(new Date(r.start_date)) : "—"),
+      render: (r) => formatDateBR(r.start_date),
     },
     {
       key: "performance_status",

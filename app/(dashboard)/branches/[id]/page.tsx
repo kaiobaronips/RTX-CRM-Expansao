@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { accumulatedTarget, currentMonthTarget, type MonthlyGoal } from "@/lib/formulas/goals";
 import { monthLabels } from "@/lib/formulas/branch-goals";
+import { formatDateBR } from "@/lib/format";
 import { Panel } from "@/components/ui/panel";
 import { Chip } from "@/components/ui/chip";
 import { StatRow } from "@/components/ui/stat-row";
@@ -11,7 +12,6 @@ import { DataTable, type DataTableColumn } from "@/components/ui/data-table";
 import { BRANCH_STATUS_LABELS, BRANCH_STATUS_TONES } from "../status";
 
 const currency = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
-const dateFmt = new Intl.DateTimeFormat("pt-BR");
 
 const EXECUTIVE_STATUS_LABELS: Record<string, string> = {
   hiring: "Contratação",
@@ -160,7 +160,7 @@ export default async function BranchPage({ params }: Props) {
             </Chip>
           </div>
           <p className="text-[12px] text-[var(--text-secondary)] mt-1">
-            Início: {branch.start_date ? dateFmt.format(new Date(branch.start_date)) : "—"}
+            Início: {formatDateBR(branch.start_date)}
           </p>
         </div>
         <Link href="/branches" className={BACK_LINK_CLASS}>
