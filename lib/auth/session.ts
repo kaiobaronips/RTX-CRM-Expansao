@@ -34,6 +34,10 @@ export async function getCurrentProfile(): Promise<Profile | null> {
     .eq("id", user.id)
     .single();
   if (!data) return null;
+  // Usuário inativado = sem acesso (broken access control corrigido em
+  // 2026-07-06): trata como sem sessão. O RLS reforça o mesmo no banco
+  // (migration 0006 — current_role_name() só devolve papel para ativos).
+  if (data.status !== "active") return null;
   const roleName = (data as unknown as { roles: { name: string } }).roles.name;
   return mapProfileRow(data, roleName);
 }

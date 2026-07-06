@@ -208,3 +208,29 @@ describe("RLS audit_logs — forja bloqueada (Fix 1)", () => {
     }
   });
 });
+
+describe("RLS status — usuário inativado perde acesso (migration 0006)", () => {
+  it("executivo inativado deixa de enxergar a própria praça; reativado volta", async () => {
+    try {
+      // inativa o perfil do executivo (como owner, ignora RLS)
+      await sql`update public.profiles set status='inactive' where id=${execUserId}`;
+      const rows = await asUser(execUserId, (tx) => tx`select id from public.branches`);
+      expect(rows.map((r) => r.id)).not.toContain(branchA); // acesso revogado
+    } finally {
+      await sql`update public.profiles set status='active' where id=${execUserId}`;
+    }
+    // reativado: volta a enxergar
+    const rows = await asUser(execUserId, (tx) => tx`select id from public.branches`);
+    expect(rows.map((r) => r.id)).toContain(branchA);
+  });
+
+  it("admin inativado perde TODO acesso (nem lê branches)", async () => {
+    try {
+      await sql`update public.profiles set status='inactive' where id=${adminId}`;
+      const rows = await asUser(adminId, (tx) => tx`select id from public.branches`);
+      expect(rows.length).toBe(0);
+    } finally {
+      await sql`update public.profiles set status='active' where id=${adminId}`;
+    }
+  });
+});
