@@ -34,6 +34,70 @@ export type Database = {
   }
   public: {
     Tables: {
+      activities: {
+        Row: {
+          activity_type: string
+          completed_at: string | null
+          created_at: string
+          description: string | null
+          due_date: string | null
+          id: string
+          lead_id: string | null
+          opportunity_id: string | null
+          status: string
+          updated_at: string
+          user_id: string | null
+        }
+        Insert: {
+          activity_type: string
+          completed_at?: string | null
+          created_at?: string
+          description?: string | null
+          due_date?: string | null
+          id?: string
+          lead_id?: string | null
+          opportunity_id?: string | null
+          status?: string
+          updated_at?: string
+          user_id?: string | null
+        }
+        Update: {
+          activity_type?: string
+          completed_at?: string | null
+          created_at?: string
+          description?: string | null
+          due_date?: string | null
+          id?: string
+          lead_id?: string | null
+          opportunity_id?: string | null
+          status?: string
+          updated_at?: string
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "activities_lead_id_fkey"
+            columns: ["lead_id"]
+            isOneToOne: false
+            referencedRelation: "leads"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "activities_opportunity_id_fkey"
+            columns: ["opportunity_id"]
+            isOneToOne: false
+            referencedRelation: "opportunities"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "activities_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       advisors: {
         Row: {
           branch_id: string
@@ -186,6 +250,64 @@ export type Database = {
           },
         ]
       }
+      capital_contributions: {
+        Row: {
+          amount: number
+          branch_id: string
+          contribution_date: string
+          created_at: string
+          id: string
+          investor_id: string
+          product_id: string | null
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          amount: number
+          branch_id: string
+          contribution_date: string
+          created_at?: string
+          id?: string
+          investor_id: string
+          product_id?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          amount?: number
+          branch_id?: string
+          contribution_date?: string
+          created_at?: string
+          id?: string
+          investor_id?: string
+          product_id?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "capital_contributions_branch_id_fkey"
+            columns: ["branch_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "capital_contributions_investor_id_fkey"
+            columns: ["investor_id"]
+            isOneToOne: false
+            referencedRelation: "investors"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "capital_contributions_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       executives: {
         Row: {
           branch_id: string
@@ -310,6 +432,327 @@ export type Database = {
           },
         ]
       }
+      investors: {
+        Row: {
+          branch_id: string
+          created_at: string
+          current_balance: number
+          document_number: string | null
+          entry_date: string | null
+          full_name: string
+          id: string
+          invested_amount: number
+          lead_id: string | null
+          product_id: string | null
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          branch_id: string
+          created_at?: string
+          current_balance?: number
+          document_number?: string | null
+          entry_date?: string | null
+          full_name: string
+          id?: string
+          invested_amount?: number
+          lead_id?: string | null
+          product_id?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          branch_id?: string
+          created_at?: string
+          current_balance?: number
+          document_number?: string | null
+          entry_date?: string | null
+          full_name?: string
+          id?: string
+          invested_amount?: number
+          lead_id?: string | null
+          product_id?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "investors_branch_id_fkey"
+            columns: ["branch_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "investors_lead_id_fkey"
+            columns: ["lead_id"]
+            isOneToOne: false
+            referencedRelation: "leads"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "investors_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      leads: {
+        Row: {
+          advisor_id: string | null
+          branch_id: string
+          channel: string | null
+          city: string | null
+          commercial_notes: string | null
+          compliance_notes: string | null
+          created_at: string
+          declared_interest: string | null
+          document_number: string | null
+          estimated_capacity: string | null
+          executive_id: string | null
+          external_crm_id: string | null
+          full_name: string
+          funnel_stage: string
+          id: string
+          lead_status: string
+          next_action: string | null
+          next_action_date: string | null
+          origin: string | null
+          person_type: string
+          potential_ticket: number | null
+          product_id: string | null
+          profile: string | null
+          state: string | null
+          temperature: string
+          updated_at: string
+        }
+        Insert: {
+          advisor_id?: string | null
+          branch_id: string
+          channel?: string | null
+          city?: string | null
+          commercial_notes?: string | null
+          compliance_notes?: string | null
+          created_at?: string
+          declared_interest?: string | null
+          document_number?: string | null
+          estimated_capacity?: string | null
+          executive_id?: string | null
+          external_crm_id?: string | null
+          full_name: string
+          funnel_stage?: string
+          id?: string
+          lead_status?: string
+          next_action?: string | null
+          next_action_date?: string | null
+          origin?: string | null
+          person_type?: string
+          potential_ticket?: number | null
+          product_id?: string | null
+          profile?: string | null
+          state?: string | null
+          temperature?: string
+          updated_at?: string
+        }
+        Update: {
+          advisor_id?: string | null
+          branch_id?: string
+          channel?: string | null
+          city?: string | null
+          commercial_notes?: string | null
+          compliance_notes?: string | null
+          created_at?: string
+          declared_interest?: string | null
+          document_number?: string | null
+          estimated_capacity?: string | null
+          executive_id?: string | null
+          external_crm_id?: string | null
+          full_name?: string
+          funnel_stage?: string
+          id?: string
+          lead_status?: string
+          next_action?: string | null
+          next_action_date?: string | null
+          origin?: string | null
+          person_type?: string
+          potential_ticket?: number | null
+          product_id?: string | null
+          profile?: string | null
+          state?: string | null
+          temperature?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "leads_advisor_id_fkey"
+            columns: ["advisor_id"]
+            isOneToOne: false
+            referencedRelation: "advisors"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "leads_branch_id_fkey"
+            columns: ["branch_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "leads_executive_id_fkey"
+            columns: ["executive_id"]
+            isOneToOne: false
+            referencedRelation: "executives"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "leads_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      meetings: {
+        Row: {
+          completed_at: string | null
+          created_at: string
+          id: string
+          lead_id: string | null
+          notes: string | null
+          opportunity_id: string | null
+          scheduled_at: string | null
+          status: string
+          updated_at: string
+          user_id: string | null
+        }
+        Insert: {
+          completed_at?: string | null
+          created_at?: string
+          id?: string
+          lead_id?: string | null
+          notes?: string | null
+          opportunity_id?: string | null
+          scheduled_at?: string | null
+          status?: string
+          updated_at?: string
+          user_id?: string | null
+        }
+        Update: {
+          completed_at?: string | null
+          created_at?: string
+          id?: string
+          lead_id?: string | null
+          notes?: string | null
+          opportunity_id?: string | null
+          scheduled_at?: string | null
+          status?: string
+          updated_at?: string
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "meetings_lead_id_fkey"
+            columns: ["lead_id"]
+            isOneToOne: false
+            referencedRelation: "leads"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "meetings_opportunity_id_fkey"
+            columns: ["opportunity_id"]
+            isOneToOne: false
+            referencedRelation: "opportunities"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "meetings_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      opportunities: {
+        Row: {
+          advisor_id: string | null
+          branch_id: string
+          created_at: string
+          executive_id: string | null
+          expected_close_date: string | null
+          id: string
+          lead_id: string
+          lost_reason: string | null
+          potential_value: number
+          probability: number
+          stage: string
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          advisor_id?: string | null
+          branch_id: string
+          created_at?: string
+          executive_id?: string | null
+          expected_close_date?: string | null
+          id?: string
+          lead_id: string
+          lost_reason?: string | null
+          potential_value?: number
+          probability?: number
+          stage?: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          advisor_id?: string | null
+          branch_id?: string
+          created_at?: string
+          executive_id?: string | null
+          expected_close_date?: string | null
+          id?: string
+          lead_id?: string
+          lost_reason?: string | null
+          potential_value?: number
+          probability?: number
+          stage?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "opportunities_advisor_id_fkey"
+            columns: ["advisor_id"]
+            isOneToOne: false
+            referencedRelation: "advisors"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "opportunities_branch_id_fkey"
+            columns: ["branch_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "opportunities_executive_id_fkey"
+            columns: ["executive_id"]
+            isOneToOne: false
+            referencedRelation: "executives"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "opportunities_lead_id_fkey"
+            columns: ["lead_id"]
+            isOneToOne: false
+            referencedRelation: "leads"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       permissions: {
         Row: {
           action: string
@@ -424,6 +867,70 @@ export type Database = {
             columns: ["role_id"]
             isOneToOne: false
             referencedRelation: "roles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      proposals: {
+        Row: {
+          accepted_at: string | null
+          created_at: string
+          id: string
+          lead_id: string | null
+          opportunity_id: string | null
+          product_id: string | null
+          proposed_amount: number | null
+          rejected_at: string | null
+          sent_at: string | null
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          accepted_at?: string | null
+          created_at?: string
+          id?: string
+          lead_id?: string | null
+          opportunity_id?: string | null
+          product_id?: string | null
+          proposed_amount?: number | null
+          rejected_at?: string | null
+          sent_at?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          accepted_at?: string | null
+          created_at?: string
+          id?: string
+          lead_id?: string | null
+          opportunity_id?: string | null
+          product_id?: string | null
+          proposed_amount?: number | null
+          rejected_at?: string | null
+          sent_at?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "proposals_lead_id_fkey"
+            columns: ["lead_id"]
+            isOneToOne: false
+            referencedRelation: "leads"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "proposals_opportunity_id_fkey"
+            columns: ["opportunity_id"]
+            isOneToOne: false
+            referencedRelation: "opportunities"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "proposals_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
             referencedColumns: ["id"]
           },
         ]
