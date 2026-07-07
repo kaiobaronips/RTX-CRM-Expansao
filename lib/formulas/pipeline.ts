@@ -27,3 +27,13 @@ const STAGE_PROBABILITY: Record<FunnelStage, number> = {
 export function stageProbability(stage: FunnelStage): number {
   return STAGE_PROBABILITY[stage];
 }
+
+/**
+ * Etapas ativas do funil (fora closed_won/closed_lost) — usado pelo kanban de
+ * oportunidades (/crm) para renderizar as colunas em aberto e para limitar a
+ * navegação de `moveOpportunityStage`. Ganhar/perder são ações dedicadas, não
+ * movimentos de etapa.
+ */
+export const ACTIVE_FUNNEL_STAGES: FunnelStage[] = STAGE_ORDER.filter(
+  (stage) => stage !== "closed_won" && stage !== "closed_lost",
+);
