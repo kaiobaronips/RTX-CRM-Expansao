@@ -252,10 +252,12 @@ export type Database = {
       }
       capital_contributions: {
         Row: {
+          advisor_id: string | null
           amount: number
           branch_id: string
           contribution_date: string
           created_at: string
+          executive_id: string | null
           id: string
           investor_id: string
           product_id: string | null
@@ -263,10 +265,12 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          advisor_id?: string | null
           amount: number
           branch_id: string
           contribution_date: string
           created_at?: string
+          executive_id?: string | null
           id?: string
           investor_id: string
           product_id?: string | null
@@ -274,10 +278,12 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          advisor_id?: string | null
           amount?: number
           branch_id?: string
           contribution_date?: string
           created_at?: string
+          executive_id?: string | null
           id?: string
           investor_id?: string
           product_id?: string | null
@@ -286,10 +292,24 @@ export type Database = {
         }
         Relationships: [
           {
+            foreignKeyName: "capital_contributions_advisor_id_fkey"
+            columns: ["advisor_id"]
+            isOneToOne: false
+            referencedRelation: "advisors"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "capital_contributions_branch_id_fkey"
             columns: ["branch_id"]
             isOneToOne: false
             referencedRelation: "branches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "capital_contributions_executive_id_fkey"
+            columns: ["executive_id"]
+            isOneToOne: false
+            referencedRelation: "executives"
             referencedColumns: ["id"]
           },
           {
@@ -955,6 +975,24 @@ export type Database = {
           description?: string | null
           id?: string
           name?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      stage_probabilities: {
+        Row: {
+          probability: number
+          stage: string
+          updated_at: string
+        }
+        Insert: {
+          probability: number
+          stage: string
+          updated_at?: string
+        }
+        Update: {
+          probability?: number
+          stage?: string
           updated_at?: string
         }
         Relationships: []
