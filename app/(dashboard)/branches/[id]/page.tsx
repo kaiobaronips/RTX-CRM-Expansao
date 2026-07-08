@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { accumulatedTarget, currentMonthTarget, type MonthlyGoal } from "@/lib/formulas/goals";
 import { monthLabels } from "@/lib/formulas/branch-goals";
+import { aumTotal, avgTicket, type InvestorLike } from "@/lib/formulas/crm";
 import { formatDateBR } from "@/lib/format";
 import { Panel } from "@/components/ui/panel";
 import { Chip } from "@/components/ui/chip";
@@ -46,6 +47,19 @@ const BACK_LINK_CLASS =
 
 type GoalRow = { period_start: string; target_amount: number; realized_amount: number };
 type AdvisorRow = { id: string; name: string; status: string };
+type InvestorRow = { id: string; full_name: string; current_balance: number; status: string };
+
+const INVESTOR_STATUS_LABELS: Record<string, string> = {
+  active: "Ativo",
+  redeemed: "Resgatado",
+  inactive: "Inativo",
+};
+
+const INVESTOR_STATUS_TONES: Record<string, "neutral" | "success" | "warning" | "danger"> = {
+  active: "success",
+  redeemed: "neutral",
+  inactive: "warning",
+};
 
 type Props = {
   params: Promise<{ id: string }>;
@@ -64,18 +78,44 @@ export default async function BranchPage({ params }: Props) {
   if (branchRes.error || !branchRes.data) notFound();
   const branch = branchRes.data;
 
-  const [goalsRes, advisorsRes] = await Promise.all([
+  const [goalsRes, advisorsRes, investorsRes, contributionsRes] = await Promise.all([
     supabase
       .from("goals")
       .select("period_start,target_amount,realized_amount")
       .eq("branch_id", id)
       .eq("period_type", "month")
-      .order("period_start"),
+      .is("executive_id", null)
+      .is("advisor_id", null)
+      .order("period_start")
+      .limit(24),
     supabase.from("advisors").select("id,name,status").eq("branch_id", id).order("name"),
+    supabase
+      .from("investors")
+      .select("id,full_name,current_balance,status")
+      .eq("branch_id", id)
+      .order("full_name"),
+    supabase.from("capital_contributions").select("amount,contribution_date").eq("branch_id", id),
   ]);
+
+  if (goalsRes.error) console.error("branch: falha ao buscar metas", goalsRes.error);
+  if (advisorsRes.error) console.error("branch: falha ao buscar assessores", advisorsRes.error);
+  if (investorsRes.error) console.error("branch: falha ao buscar cotistas", investorsRes.error);
+  if (contributionsRes.error)
+    console.error("branch: falha ao buscar aportes", contributionsRes.error);
 
   const goals: GoalRow[] = goalsRes.data ?? [];
   const advisors: AdvisorRow[] = advisorsRes.data ?? [];
+  const investorRows: InvestorRow[] = investorsRes.data ?? [];
+  const contributionRows = contributionsRes.data ?? [];
+  const financialError = Boolean(investorsRes.error || contributionsRes.error);
+
+  const investors: InvestorLike[] = investorRows.map((r) => ({
+    currentBalance: Number(r.current_balance),
+    status: r.status,
+  }));
+  const aum = aumTotal(investors);
+  const ticket = avgTicket(investors);
+  const accumulatedCaptation = contributionRows.reduce((sum, c) => sum + Number(c.amount), 0);
 
   let executive: { id: string; name: string; status: string } | null = null;
   if (branch.executive_id) {
@@ -99,13 +139,12 @@ export default async function BranchPage({ params }: Props) {
 
   const activeAdvisors = advisors.filter((a) => a.status !== "dismissed").length;
   const monthlyTarget = currentMonthTarget(monthlyGoals, new Date());
-  const accumulatedRealized = goals.reduce((sum, g) => sum + g.realized_amount, 0);
 
   const statItems = [
     { value: currency.format(monthlyTarget), label: "Meta do Mês", accent: true },
-    { value: currency.format(0), label: "AUM" },
-    { value: currency.format(accumulatedRealized), label: "Captação Acumulada", accent: true },
-    { value: currency.format(0), label: "Ticket Médio" },
+    { value: currency.format(aum), label: "AUM" },
+    { value: currency.format(accumulatedCaptation), label: "Captação Acumulada", accent: true },
+    { value: currency.format(ticket), label: "Ticket Médio" },
     { value: "—", label: "Concentração no Executivo" },
     { value: String(activeAdvisors), label: "Assessores Ativos" },
   ];
@@ -143,6 +182,25 @@ export default async function BranchPage({ params }: Props) {
       render: (a) => (
         <Chip tone={ADVISOR_STATUS_TONES[a.status] ?? "neutral"}>
           {ADVISOR_STATUS_LABELS[a.status] ?? a.status}
+        </Chip>
+      ),
+    },
+  ];
+
+  const investorColumns: DataTableColumn<InvestorRow>[] = [
+    { key: "full_name", header: "Nome" },
+    {
+      key: "current_balance",
+      header: "Saldo",
+      align: "right",
+      render: (i) => currency.format(Number(i.current_balance)),
+    },
+    {
+      key: "status",
+      header: "Status",
+      render: (i) => (
+        <Chip tone={INVESTOR_STATUS_TONES[i.status] ?? "neutral"}>
+          {INVESTOR_STATUS_LABELS[i.status] ?? i.status}
         </Chip>
       ),
     },
@@ -238,7 +296,13 @@ export default async function BranchPage({ params }: Props) {
             <EmptyState title="Disponível a partir do M3" />
           </Panel>
           <Panel title="Cotistas">
-            <EmptyState title="Disponível a partir do M2" />
+            {financialError ? (
+              <EmptyState title="Erro ao carregar dados" />
+            ) : investorRows.length === 0 ? (
+              <EmptyState title="Nenhum cotista integralizado" />
+            ) : (
+              <DataTable columns={investorColumns} rows={investorRows} rowKey={(i) => i.id} />
+            )}
           </Panel>
           <Panel title="Alertas">
             <EmptyState title="Disponível a partir do M3" />
