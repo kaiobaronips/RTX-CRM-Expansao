@@ -206,12 +206,20 @@ export async function winOpportunity(
 
   const { data: opportunity, error: fetchError } = await supabase
     .from("opportunities")
-    .select("lead_id,branch_id")
+    .select("lead_id,branch_id,status")
     .eq("id", opportunityId)
     .single();
 
   if (fetchError || !opportunity) {
     return { error: "Oportunidade não encontrada." };
+  }
+
+  // Idempotência do dinheiro: só integraliza oportunidade ABERTA. Um segundo
+  // submit (duplo clique, retry da server action, reenvio pelo histórico) numa
+  // oportunidade já ganha criaria um novo cotista + aporte e somaria a meta de
+  // novo. `registerContribution` não é idempotente, então o guard fica aqui.
+  if (opportunity.status !== "open") {
+    return { error: "Esta oportunidade já foi encerrada." };
   }
 
   try {
