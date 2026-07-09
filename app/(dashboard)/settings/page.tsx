@@ -137,14 +137,16 @@ export default async function SettingsPage() {
       </header>
 
       <div className="p-6 flex flex-col gap-6">
-        <Panel title="Usuários" actions={<UserDialog />}>
-          <DataTable
-            columns={userColumns}
-            rows={userRows}
-            rowKey={(r) => r.id}
-            emptyMessage="Nenhum usuário cadastrado"
-          />
-        </Panel>
+        {profile.role === "admin" ? (
+          <Panel title="Usuários" actions={<UserDialog />}>
+            <DataTable
+              columns={userColumns}
+              rows={userRows}
+              rowKey={(r) => r.id}
+              emptyMessage="Nenhum usuário cadastrado"
+            />
+          </Panel>
+        ) : null}
 
         <Panel title="Tema">
           <ThemeSection initialTheme={initialTheme} />
