@@ -13,6 +13,7 @@ export type OpportunityCardData = {
   probability: number;
   expectedCloseDate: string | null;
   executiveName: string | null;
+  advisorId: string | null;
   advisorName: string | null;
   canPrev: boolean;
   canNext: boolean;
@@ -21,10 +22,11 @@ export type OpportunityCardData = {
 type Props = {
   opportunity: OpportunityCardData;
   products: { id: string; name: string }[];
+  advisors: { id: string; name: string }[];
 };
 
 /** Card flat do funil kanban — sem sombra/radius, cor semântica via var(--*). */
-export function OpportunityCard({ opportunity, products }: Props) {
+export function OpportunityCard({ opportunity, products, advisors }: Props) {
   const peopleLine =
     [opportunity.executiveName, opportunity.advisorName].filter(Boolean).join(" · ") || "—";
 
@@ -55,6 +57,8 @@ export function OpportunityCard({ opportunity, products }: Props) {
             branchId={opportunity.branchId}
             defaultValue={opportunity.potentialValue}
             products={products}
+            advisors={advisors}
+            defaultAdvisorId={opportunity.advisorId}
           />
           <LoseDialog opportunityId={opportunity.id} leadName={opportunity.leadName} />
         </div>

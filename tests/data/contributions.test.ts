@@ -9,6 +9,8 @@ let branchId: string;
 let goalId: string;
 let leadId: string;
 let opportunityId: string;
+let executiveId: string;
+let advisorId: string;
 
 beforeAll(async () => {
   // ator real para auditoria
@@ -40,6 +42,18 @@ beforeAll(async () => {
     values (${leadId}, ${branchId}, 'proposal_sent', 50000, 0.6, 'open')
     returning id`;
   opportunityId = opportunity.id;
+
+  const [executive] = await sql`
+    insert into public.executives (branch_id, name)
+    values (${branchId}, 'Executivo Contrib Teste')
+    returning id`;
+  executiveId = executive.id;
+
+  const [advisor] = await sql`
+    insert into public.advisors (branch_id, name)
+    values (${branchId}, 'Assessor Contrib Teste')
+    returning id`;
+  advisorId = advisor.id;
 });
 
 afterAll(async () => {
@@ -48,6 +62,8 @@ afterAll(async () => {
   await sql`delete from public.opportunities where branch_id = ${branchId}`;
   await sql`delete from public.leads where branch_id = ${branchId}`;
   await sql`delete from public.goals where branch_id = ${branchId}`;
+  await sql`delete from public.advisors where branch_id = ${branchId}`;
+  await sql`delete from public.executives where branch_id = ${branchId}`;
   await sql`delete from public.branches where id = ${branchId}`;
   await sql`delete from auth.users where id = ${actorId}`;
   await sql.end();
@@ -184,5 +200,55 @@ describe("registerContribution", () => {
     const [{ count: investorAfter }] = await sql`select count(*)::int as count from public.investors where branch_id = ${branchId}`;
     expect(contribAfter).toBe(contribBefore);
     expect(investorAfter).toBe(investorBefore);
+  });
+
+  it("registra com executiveId e advisorId: persiste as duas colunas na contribution", async () => {
+    const res = await registerContribution(sql, {
+      fullName: "Atribuído Executivo Assessor",
+      branchId,
+      amount: 1000,
+      contributionDate: "2026-09-16",
+      actorId,
+      executiveId,
+      advisorId,
+    });
+
+    const [contribution] = await sql`
+      select executive_id, advisor_id from public.capital_contributions where id = ${res.contributionId}`;
+    expect(contribution.executive_id).toBe(executiveId);
+    expect(contribution.advisor_id).toBe(advisorId);
+  });
+
+  it("omitindo executiveId/advisorId: grava NULL nas duas colunas", async () => {
+    const res = await registerContribution(sql, {
+      fullName: "Sem Atribuição",
+      branchId,
+      amount: 1000,
+      contributionDate: "2026-09-17",
+      actorId,
+    });
+
+    const [contribution] = await sql`
+      select executive_id, advisor_id from public.capital_contributions where id = ${res.contributionId}`;
+    expect(contribution.executive_id).toBeNull();
+    expect(contribution.advisor_id).toBeNull();
+  });
+
+  it("auditoria new_value inclui executive_id/advisor_id", async () => {
+    const res = await registerContribution(sql, {
+      fullName: "Atribuído Auditoria",
+      branchId,
+      amount: 1000,
+      contributionDate: "2026-09-18",
+      actorId,
+      executiveId,
+      advisorId,
+    });
+
+    const [audit] = await sql`
+      select new_value from public.audit_logs
+      where resource = 'capital_contributions' and resource_id = ${res.contributionId}`;
+    expect(audit.new_value.executive_id).toBe(executiveId);
+    expect(audit.new_value.advisor_id).toBe(advisorId);
   });
 });

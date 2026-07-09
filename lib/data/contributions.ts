@@ -11,6 +11,8 @@ export type RegisterContributionInput = {
   amount: number; // > 0 (validado antes da tx)
   contributionDate: string; // YYYY-MM-DD estrito (validado antes da tx)
   actorId: string | null;
+  executiveId?: string | null; // atribuição p/ metas/semáforo por executivo
+  advisorId?: string | null; // atribuição p/ metas/semáforo por assessor
 };
 
 export type RegisterContributionResult = {
@@ -79,9 +81,9 @@ export async function registerContribution(
 
     const [contribution] = await tx`
       insert into public.capital_contributions
-        (investor_id, branch_id, product_id, amount, contribution_date, status)
+        (investor_id, branch_id, product_id, amount, contribution_date, status, executive_id, advisor_id)
       values
-        (${investorId}, ${input.branchId}, ${productId}, ${input.amount}, ${input.contributionDate}, 'confirmed')
+        (${investorId}, ${input.branchId}, ${productId}, ${input.amount}, ${input.contributionDate}, 'confirmed', ${input.executiveId ?? null}, ${input.advisorId ?? null})
       returning id`;
 
     await tx`
@@ -133,6 +135,8 @@ export async function registerContribution(
           amount: input.amount,
           contribution_date: input.contributionDate,
           goal_updated: goalUpdated,
+          executive_id: input.executiveId ?? null,
+          advisor_id: input.advisorId ?? null,
         })}
       )`;
 

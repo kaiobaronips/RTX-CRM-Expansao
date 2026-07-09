@@ -199,6 +199,10 @@ export async function winOpportunity(
   if (productIdRaw && !UUID_RE.test(productIdRaw)) return { error: "Produto inválido." };
   const productId = productIdRaw || null;
 
+  const advisorIdRaw = String(formData.get("advisorId") ?? "").trim();
+  if (advisorIdRaw && !UUID_RE.test(advisorIdRaw)) return { error: "Assessor inválido." };
+  const advisorIdFromForm = advisorIdRaw || null;
+
   // Session client: o ator já é admin (requireRole acima) e a policy
   // `opportunities_admin`/`leads_admin` libera leitura total — não precisa de
   // service role para este fetch.
@@ -206,7 +210,7 @@ export async function winOpportunity(
 
   const { data: opportunity, error: fetchError } = await supabase
     .from("opportunities")
-    .select("lead_id,branch_id,status")
+    .select("lead_id,branch_id,status,executive_id,advisor_id")
     .eq("id", opportunityId)
     .single();
 
@@ -231,6 +235,8 @@ export async function winOpportunity(
       amount,
       contributionDate,
       actorId,
+      executiveId: opportunity.executive_id,
+      advisorId: advisorIdFromForm ?? opportunity.advisor_id,
     });
   } catch (err) {
     console.error("winOpportunity falhou:", err);

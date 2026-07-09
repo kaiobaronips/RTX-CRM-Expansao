@@ -35,9 +35,19 @@ type Props = {
   branchId: string;
   defaultValue: number;
   products: { id: string; name: string }[];
+  advisors: { id: string; name: string }[];
+  defaultAdvisorId?: string | null;
 };
 
-export function WinDialog({ opportunityId, leadName, branchId, defaultValue, products }: Props) {
+export function WinDialog({
+  opportunityId,
+  leadName,
+  branchId,
+  defaultValue,
+  products,
+  advisors,
+  defaultAdvisorId,
+}: Props) {
   const [open, setOpen] = useState(false);
   const [state, formAction] = useActionState(winOpportunity, INITIAL_STATE);
 
@@ -93,6 +103,20 @@ export function WinDialog({ opportunityId, leadName, branchId, defaultValue, pro
                 <option value="">— sem produto —</option>
                 {products.map((p) => (
                   <option key={p.id} value={p.id}>{p.name}</option>
+                ))}
+              </select>
+            </Field>
+
+            <Field label="Assessor" htmlFor="advisorId">
+              <select
+                id="advisorId"
+                name="advisorId"
+                defaultValue={defaultAdvisorId ?? ""}
+                className={SELECT_CLASS}
+              >
+                <option value="">— sem assessor —</option>
+                {advisors.map((a) => (
+                  <option key={a.id} value={a.id}>{a.name}</option>
                 ))}
               </select>
             </Field>

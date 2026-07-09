@@ -20,7 +20,7 @@ export default async function CrmPage() {
       supabase.from("leads").select("id,full_name,branch_id"),
       supabase.from("branches").select("id,name"),
       supabase.from("executives").select("id,name"),
-      supabase.from("advisors").select("id,name"),
+      supabase.from("advisors").select("id,name,branch_id"),
       supabase.from("products").select("id,name").order("name"),
     ]);
 
@@ -37,6 +37,12 @@ export default async function CrmPage() {
   const leadNameById = new Map(leads.map((l) => [l.id, l.full_name]));
   const executiveNameById = new Map(executives.map((e) => [e.id, e.name]));
   const advisorNameById = new Map(advisors.map((a) => [a.id, a.name]));
+  const advisorsByBranchId = new Map<string, { id: string; name: string }[]>();
+  for (const advisor of advisors) {
+    const list = advisorsByBranchId.get(advisor.branch_id) ?? [];
+    list.push({ id: advisor.id, name: advisor.name });
+    advisorsByBranchId.set(advisor.branch_id, list);
+  }
 
   const columns = ACTIVE_FUNNEL_STAGES.map((stage) => {
     const rows = opportunities
@@ -51,6 +57,7 @@ export default async function CrmPage() {
           probability: o.probability,
           expectedCloseDate: o.expected_close_date,
           executiveName: o.executive_id ? executiveNameById.get(o.executive_id) ?? null : null,
+          advisorId: o.advisor_id,
           advisorName: o.advisor_id ? advisorNameById.get(o.advisor_id) ?? null : null,
           canPrev: currentIndex > 0,
           canNext: currentIndex < ACTIVE_FUNNEL_STAGES.length - 1,
@@ -86,7 +93,12 @@ export default async function CrmPage() {
                 <p className="text-[12px] text-[var(--text-muted)] px-1 py-2">Sem oportunidades</p>
               ) : (
                 rows.map((row) => (
-                  <OpportunityCard key={row.id} opportunity={row} products={products} />
+                  <OpportunityCard
+                    key={row.id}
+                    opportunity={row}
+                    products={products}
+                    advisors={advisorsByBranchId.get(row.branchId) ?? []}
+                  />
                 ))
               )}
             </div>
