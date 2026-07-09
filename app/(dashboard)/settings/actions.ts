@@ -1,13 +1,15 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { requireRole } from "@/lib/auth/session";
+import { getCurrentProfile, requireRole } from "@/lib/auth/session";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { createAdminSupabase } from "@/lib/supabase/admin";
 import { logAudit } from "@/lib/data/audit";
+import { EDITABLE_STAGES, updateStageProbabilities } from "@/lib/data/stage-probabilities";
 
 export type CreateUserState = { ok?: true; error?: string };
 export type ToggleUserState = { ok?: true; error?: string };
+export type UpdateProbabilitiesState = { ok?: true; error?: string };
 
 const ROLE_VALUES = new Set(["admin", "direction", "executive"]);
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -154,5 +156,38 @@ export async function toggleUserStatus(
   });
 
   revalidatePath("/settings");
+  return { ok: true };
+}
+
+/**
+ * Governança de probabilidades do funil: Admin/Diretoria. A checagem de papel
+ * aqui é só a primeira camada — a escrita real em `updateStageProbabilities`
+ * é RLS-delegada (`stage_prob_write`/`is_direction_or_admin()`), então mesmo
+ * que este early-return seja contornado a policy do banco barra a escrita.
+ */
+export async function updateProbabilitiesAction(
+  _prev: UpdateProbabilitiesState,
+  formData: FormData,
+): Promise<UpdateProbabilitiesState> {
+  const profile = await getCurrentProfile();
+  if (!profile || (profile.role !== "admin" && profile.role !== "direction")) {
+    return { error: "Sem permissão." };
+  }
+
+  const rows = EDITABLE_STAGES.map((stage) => ({
+    stage,
+    probability: Number(formData.get(`prob_${stage}`)),
+  }));
+
+  if (rows.some((r) => Number.isNaN(r.probability))) {
+    return { error: "Informe um número válido para cada etapa." };
+  }
+
+  const supabase = await createServerSupabase();
+  const result = await updateStageProbabilities(supabase, rows);
+  if ("error" in result) return result;
+
+  revalidatePath("/settings");
+  revalidatePath("/pipeline");
   return { ok: true };
 }

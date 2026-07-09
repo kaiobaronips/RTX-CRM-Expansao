@@ -9,7 +9,9 @@ import { DataTable, type DataTableColumn } from "@/components/ui/data-table";
 import { UserDialog } from "./user-dialog";
 import { ToggleStatusButton } from "./toggle-status-button";
 import { ThemeSection } from "./theme-section";
+import { ProbabilitiesSection } from "./probabilities-section";
 import { ROLE_LABELS, USER_STATUS_LABELS, USER_STATUS_TONES } from "./status";
+import { getStageProbabilities } from "@/lib/data/stage-probabilities";
 
 const dateTimeFmt = new Intl.DateTimeFormat("pt-BR", {
   day: "2-digit",
@@ -37,7 +39,10 @@ type AuditRow = {
 
 export default async function SettingsPage() {
   const profile = await getCurrentProfile();
-  if (!profile || profile.role !== "admin") {
+  // Admin e Diretoria (mesmo par usado pelo RLS is_direction_or_admin() em
+  // profiles/audit_logs/stage_probabilities) — executivo não acessa
+  // Configurações.
+  if (!profile || (profile.role !== "admin" && profile.role !== "direction")) {
     redirect("/dashboard");
   }
 
@@ -49,13 +54,14 @@ export default async function SettingsPage() {
 
   const supabase = await createServerSupabase();
 
-  const [profilesRes, auditRes] = await Promise.all([
+  const [profilesRes, auditRes, stageProbabilities] = await Promise.all([
     supabase.from("profiles").select("id,name,email,status,roles(name)").order("name"),
     supabase
       .from("audit_logs")
       .select("id,created_at,user_id,resource,action")
       .order("created_at", { ascending: false })
       .limit(50),
+    getStageProbabilities(supabase),
   ]);
 
   const userRows: UserRow[] = (profilesRes.data ?? []).map((p) => {
@@ -143,6 +149,12 @@ export default async function SettingsPage() {
         <Panel title="Tema">
           <ThemeSection initialTheme={initialTheme} />
         </Panel>
+
+        {profile.role === "admin" || profile.role === "direction" ? (
+          <Panel title="Probabilidades do funil">
+            <ProbabilitiesSection current={stageProbabilities} />
+          </Panel>
+        ) : null}
 
         <Panel title="Auditoria">
           <DataTable
