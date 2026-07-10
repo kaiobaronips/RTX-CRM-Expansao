@@ -63,7 +63,7 @@ export default async function DashboardPage() {
   ] = await Promise.all([
     supabase.from("branches").select("id,name,status,executive_id"),
     supabase.from("executives").select("id,name,status"),
-    supabase.from("advisors").select("status"),
+    supabase.from("advisors").select("id,name,status"),
     supabase
       .from("goals")
       .select("period_start,target_amount,branch_id")
@@ -72,7 +72,9 @@ export default async function DashboardPage() {
       .is("executive_id", null)
       .is("advisor_id", null),
     supabase.from("investors").select("branch_id,current_balance,status"),
-    supabase.from("capital_contributions").select("branch_id,amount,contribution_date"),
+    supabase
+      .from("capital_contributions")
+      .select("branch_id,amount,contribution_date,advisor_id"),
     // janela completa de metas por praça (todas as metas mensais da dimensão praça), p/ semáforo
     supabase
       .from("goals")
@@ -115,13 +117,15 @@ export default async function DashboardPage() {
     currentBalance: Number(r.current_balance),
     status: r.status,
   }));
-  const contributions: (ContributionLike & { branchId: string | null })[] = contributionRows.map(
-    (r) => ({
-      amount: Number(r.amount),
-      contributionDate: r.contribution_date,
-      branchId: r.branch_id,
-    }),
-  );
+  const contributions: (ContributionLike & {
+    branchId: string | null;
+    advisorId: string | null;
+  })[] = contributionRows.map((r) => ({
+    amount: Number(r.amount),
+    contributionDate: r.contribution_date,
+    branchId: r.branch_id,
+    advisorId: r.advisor_id,
+  }));
 
   const goalsByBranchMap = new Map<string, MonthlyGoal[]>();
   for (const row of goalRows) {
@@ -194,6 +198,25 @@ export default async function DashboardPage() {
     (c) => c.amount,
   )
     .map((r) => ({ key: r.key, name: executiveNameById.get(r.key) ?? r.key, total: r.total }))
+    .slice(0, 5);
+
+  // Ranking de Praças: captação acumulada (todo o histórico) por praça, top 5.
+  const branchRankingAccumulated = rankBy(
+    contributions,
+    (c) => c.branchId,
+    (c) => c.amount,
+  )
+    .map((r) => ({ key: r.key, name: branchNameById.get(r.key) ?? r.key, total: r.total }))
+    .slice(0, 5);
+
+  // Ranking de Assessores: aportes atribuídos a assessor (advisor_id na contribution), top 5.
+  const advisorNameById = new Map(advisors.map((a) => [a.id, a.name]));
+  const advisorRanking = rankBy(
+    contributions,
+    (c) => c.advisorId,
+    (c) => c.amount,
+  )
+    .map((r) => ({ key: r.key, name: advisorNameById.get(r.key) ?? r.key, total: r.total }))
     .slice(0, 5);
 
   // Alertas Críticos: semáforo por praça (metas exec/adv null + aportes + pipeline aberto da praça)
@@ -274,6 +297,10 @@ export default async function DashboardPage() {
     { key: "name", header: "Executivo" },
     { key: "total", header: "Captação", align: "right", render: (r) => currency.format(r.total) },
   ];
+  const advisorRankingColumns: DataTableColumn<{ key: string; name: string; total: number }>[] = [
+    { key: "name", header: "Assessor" },
+    { key: "total", header: "Captação", align: "right", render: (r) => currency.format(r.total) },
+  ];
 
   return (
     <div className="flex flex-col min-h-full">
@@ -339,7 +366,17 @@ export default async function DashboardPage() {
           )}
         </Panel>
         <Panel title="Ranking de Praças">
-          <EmptyState title="Disponível a partir do M3" />
+          {financialError ? (
+            <EmptyState title="Erro ao carregar dados" />
+          ) : branchRankingAccumulated.length === 0 ? (
+            <EmptyState title="Sem captação registrada" />
+          ) : (
+            <DataTable
+              columns={branchRankingColumns}
+              rows={branchRankingAccumulated}
+              rowKey={(r) => r.key}
+            />
+          )}
         </Panel>
         <Panel title="Ranking de Executivos">
           {financialError ? (
@@ -355,7 +392,17 @@ export default async function DashboardPage() {
           )}
         </Panel>
         <Panel title="Ranking de Assessores">
-          <EmptyState title="Atribuição por assessor chega no M3" />
+          {financialError ? (
+            <EmptyState title="Erro ao carregar dados" />
+          ) : advisorRanking.length === 0 ? (
+            <EmptyState title="Sem captação atribuída a assessor" />
+          ) : (
+            <DataTable
+              columns={advisorRankingColumns}
+              rows={advisorRanking}
+              rowKey={(r) => r.key}
+            />
+          )}
         </Panel>
         <Panel title="Alertas Críticos">
           {alertsError ? (
