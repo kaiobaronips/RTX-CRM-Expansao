@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { formatDateBR } from "@/lib/format";
 import { Panel } from "@/components/ui/panel";
@@ -118,7 +119,15 @@ export default async function ExecutivesPage() {
   });
 
   const columns: DataTableColumn<ExecutiveRow>[] = [
-    { key: "name", header: "Nome" },
+    {
+      key: "name",
+      header: "Nome",
+      render: (r) => (
+        <Link href={`/executives/${r.id}`} className="text-[var(--accent)] hover:underline">
+          {r.name}
+        </Link>
+      ),
+    },
     { key: "branchName", header: "Praça" },
     {
       key: "status",
