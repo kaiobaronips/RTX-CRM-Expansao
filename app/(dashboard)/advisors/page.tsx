@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { formatDateBR } from "@/lib/format";
 import { Panel } from "@/components/ui/panel";
@@ -108,7 +109,15 @@ export default async function AdvisorsPage() {
   }));
 
   const columns: DataTableColumn<AdvisorRow>[] = [
-    { key: "name", header: "Nome" },
+    {
+      key: "name",
+      header: "Nome",
+      render: (r) => (
+        <Link href={`/advisors/${r.id}`} className="text-[var(--accent)] hover:underline">
+          {r.name}
+        </Link>
+      ),
+    },
     { key: "branchName", header: "Praça" },
     { key: "executiveName", header: "Executivo responsável" },
     {
