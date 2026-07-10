@@ -10,6 +10,10 @@ import { Chip } from "@/components/ui/chip";
 import { StatRow } from "@/components/ui/stat-row";
 import { EmptyState } from "@/components/ui/empty-state";
 import { DataTable, type DataTableColumn } from "@/components/ui/data-table";
+import { SemaforoChip } from "@/components/ui/semaforo-chip";
+import { computeSemaforo } from "@/lib/data/semaforo-status";
+import type { ContribAttr } from "@/lib/formulas/metas";
+import type { OppLike } from "@/lib/formulas/forecast";
 import { BRANCH_STATUS_LABELS, BRANCH_STATUS_TONES } from "../status";
 
 const currency = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
@@ -78,7 +82,7 @@ export default async function BranchPage({ params }: Props) {
   if (branchRes.error || !branchRes.data) notFound();
   const branch = branchRes.data;
 
-  const [goalsRes, advisorsRes, investorsRes, contributionsRes] = await Promise.all([
+  const [goalsRes, advisorsRes, investorsRes, contributionsRes, openOppsRes] = await Promise.all([
     supabase
       .from("goals")
       .select("period_start,target_amount,realized_amount")
@@ -95,6 +99,11 @@ export default async function BranchPage({ params }: Props) {
       .eq("branch_id", id)
       .order("full_name"),
     supabase.from("capital_contributions").select("amount,contribution_date").eq("branch_id", id),
+    supabase
+      .from("opportunities")
+      .select("potential_value,stage,status,branch_id,executive_id,advisor_id")
+      .eq("branch_id", id)
+      .eq("status", "open"),
   ]);
 
   if (goalsRes.error) console.error("branch: falha ao buscar metas", goalsRes.error);
@@ -102,11 +111,14 @@ export default async function BranchPage({ params }: Props) {
   if (investorsRes.error) console.error("branch: falha ao buscar cotistas", investorsRes.error);
   if (contributionsRes.error)
     console.error("branch: falha ao buscar aportes", contributionsRes.error);
+  if (openOppsRes.error)
+    console.error("branch: falha ao buscar oportunidades abertas", openOppsRes.error);
 
   const goals: GoalRow[] = goalsRes.data ?? [];
   const advisors: AdvisorRow[] = advisorsRes.data ?? [];
   const investorRows: InvestorRow[] = investorsRes.data ?? [];
   const contributionRows = contributionsRes.data ?? [];
+  const openOppRows = openOppsRes.data ?? [];
   const financialError = Boolean(investorsRes.error || contributionsRes.error);
 
   const investors: InvestorLike[] = investorRows.map((r) => ({
@@ -138,7 +150,33 @@ export default async function BranchPage({ params }: Props) {
   const targets = goals.map((g) => g.target_amount);
 
   const activeAdvisors = advisors.filter((a) => a.status !== "dismissed").length;
-  const monthlyTarget = currentMonthTarget(monthlyGoals, new Date());
+  const ref = new Date();
+  const monthlyTarget = currentMonthTarget(monthlyGoals, ref);
+
+  const branchContribs: ContribAttr[] = contributionRows.map((c) => ({
+    amount: Number(c.amount),
+    contributionDate: c.contribution_date,
+    branchId: id,
+    executiveId: null,
+    advisorId: null,
+  }));
+  const branchOpenOpps: OppLike[] = openOppRows.map((o) => ({
+    potentialValue: Number(o.potential_value),
+    stage: o.stage,
+    status: o.status,
+    branchId: o.branch_id,
+    executiveId: o.executive_id,
+    advisorId: o.advisor_id,
+  }));
+  const branchSemaforo = computeSemaforo({
+    monthlyTargets: monthlyGoals.map((g) => ({
+      periodStart: g.periodStart,
+      targetAmount: Number(g.targetAmount),
+    })),
+    contribs: branchContribs,
+    opps: branchOpenOpps,
+    ref,
+  }).status;
 
   const statItems = [
     { value: currency.format(monthlyTarget), label: "Meta do Mês", accent: true },
@@ -216,6 +254,7 @@ export default async function BranchPage({ params }: Props) {
             <Chip tone={BRANCH_STATUS_TONES[branch.status] ?? "neutral"}>
               {BRANCH_STATUS_LABELS[branch.status] ?? branch.status}
             </Chip>
+            <SemaforoChip status={branchSemaforo} />
           </div>
           <p className="text-[12px] text-[var(--text-secondary)] mt-1">
             Início: {formatDateBR(branch.start_date)}

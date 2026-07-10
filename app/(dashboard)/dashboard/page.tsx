@@ -6,9 +6,35 @@ import { StatRow } from "@/components/ui/stat-row";
 import { Panel } from "@/components/ui/panel";
 import { EmptyState } from "@/components/ui/empty-state";
 import { DataTable, type DataTableColumn } from "@/components/ui/data-table";
+import { SemaforoChip } from "@/components/ui/semaforo-chip";
+import { computeSemaforo } from "@/lib/data/semaforo-status";
+import type { ContribAttr } from "@/lib/formulas/metas";
+import type { OppLike } from "@/lib/formulas/forecast";
+import type { Semaforo } from "@/lib/formulas/semaforo";
 
 const currency = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
 const monthFmt = new Intl.DateTimeFormat("pt-BR", { month: "short", year: "2-digit" });
+const percent = new Intl.NumberFormat("pt-BR", {
+  style: "percent",
+  minimumFractionDigits: 1,
+  maximumFractionDigits: 1,
+});
+const multiplier = new Intl.NumberFormat("pt-BR", {
+  minimumFractionDigits: 1,
+  maximumFractionDigits: 1,
+});
+
+function formatCoverage(c: number | null): string {
+  return c === null ? "—" : `${multiplier.format(c)}x`;
+}
+
+type AlertRow = {
+  id: string;
+  name: string;
+  pct: number | null;
+  coverage: number | null;
+  status: Semaforo;
+};
 
 function firstDayOfMonth(ref: Date): string {
   const year = ref.getFullYear();
@@ -25,21 +51,41 @@ export default async function DashboardPage() {
   const ref = new Date();
   const periodStart = firstDayOfMonth(ref);
 
-  const [branchesRes, executivesRes, advisorsRes, goalsRes, investorsRes, contributionsRes] =
-    await Promise.all([
-      supabase.from("branches").select("id,name,status,executive_id"),
-      supabase.from("executives").select("id,name,status"),
-      supabase.from("advisors").select("status"),
-      supabase
-        .from("goals")
-        .select("period_start,target_amount,branch_id")
-        .eq("period_type", "month")
-        .eq("period_start", periodStart)
-        .is("executive_id", null)
-        .is("advisor_id", null),
-      supabase.from("investors").select("branch_id,current_balance,status"),
-      supabase.from("capital_contributions").select("branch_id,amount,contribution_date"),
-    ]);
+  const [
+    branchesRes,
+    executivesRes,
+    advisorsRes,
+    goalsRes,
+    investorsRes,
+    contributionsRes,
+    allGoalsRes,
+    openOppsRes,
+  ] = await Promise.all([
+    supabase.from("branches").select("id,name,status,executive_id"),
+    supabase.from("executives").select("id,name,status"),
+    supabase.from("advisors").select("status"),
+    supabase
+      .from("goals")
+      .select("period_start,target_amount,branch_id")
+      .eq("period_type", "month")
+      .eq("period_start", periodStart)
+      .is("executive_id", null)
+      .is("advisor_id", null),
+    supabase.from("investors").select("branch_id,current_balance,status"),
+    supabase.from("capital_contributions").select("branch_id,amount,contribution_date"),
+    // janela completa de metas por praça (todas as metas mensais da dimensão praça), p/ semáforo
+    supabase
+      .from("goals")
+      .select("branch_id,period_start,target_amount")
+      .eq("period_type", "month")
+      .is("executive_id", null)
+      .is("advisor_id", null)
+      .order("period_start"),
+    supabase
+      .from("opportunities")
+      .select("potential_value,stage,status,branch_id,executive_id,advisor_id")
+      .eq("status", "open"),
+  ]);
 
   if (branchesRes.error) console.error("dashboard: falha ao buscar praças", branchesRes.error);
   if (executivesRes.error) console.error("dashboard: falha ao buscar executivos", executivesRes.error);
@@ -48,6 +94,10 @@ export default async function DashboardPage() {
   if (investorsRes.error) console.error("dashboard: falha ao buscar cotistas", investorsRes.error);
   if (contributionsRes.error)
     console.error("dashboard: falha ao buscar aportes", contributionsRes.error);
+  if (allGoalsRes.error)
+    console.error("dashboard: falha ao buscar metas (semáforo)", allGoalsRes.error);
+  if (openOppsRes.error)
+    console.error("dashboard: falha ao buscar oportunidades abertas", openOppsRes.error);
 
   const branches = branchesRes.data ?? [];
   const executives = executivesRes.data ?? [];
@@ -55,6 +105,9 @@ export default async function DashboardPage() {
   const goalRows = goalsRes.data ?? [];
   const investorRows = investorsRes.data ?? [];
   const contributionRows = contributionsRes.data ?? [];
+  const allGoalRows = allGoalsRes.data ?? [];
+  const openOppRows = openOppsRes.data ?? [];
+  const alertsError = Boolean(allGoalsRes.error || openOppsRes.error || contributionsRes.error);
 
   const financialError = Boolean(investorsRes.error || contributionsRes.error);
 
@@ -142,6 +195,76 @@ export default async function DashboardPage() {
   )
     .map((r) => ({ key: r.key, name: executiveNameById.get(r.key) ?? r.key, total: r.total }))
     .slice(0, 5);
+
+  // Alertas Críticos: semáforo por praça (metas exec/adv null + aportes + pipeline aberto da praça)
+  const goalsByBranchForSemaforo = new Map<string, { periodStart: string; targetAmount: number }[]>();
+  for (const row of allGoalRows) {
+    const list = goalsByBranchForSemaforo.get(row.branch_id) ?? [];
+    list.push({ periodStart: row.period_start, targetAmount: Number(row.target_amount) });
+    goalsByBranchForSemaforo.set(row.branch_id, list);
+  }
+  const contribsByBranch = new Map<string, ContribAttr[]>();
+  for (const c of contributionRows) {
+    const list = contribsByBranch.get(c.branch_id) ?? [];
+    list.push({
+      amount: Number(c.amount),
+      contributionDate: c.contribution_date,
+      branchId: c.branch_id,
+      executiveId: null,
+      advisorId: null,
+    });
+    contribsByBranch.set(c.branch_id, list);
+  }
+  const oppsByBranch = new Map<string, OppLike[]>();
+  for (const o of openOppRows) {
+    const list = oppsByBranch.get(o.branch_id) ?? [];
+    list.push({
+      potentialValue: Number(o.potential_value),
+      stage: o.stage,
+      status: o.status,
+      branchId: o.branch_id,
+      executiveId: o.executive_id,
+      advisorId: o.advisor_id,
+    });
+    oppsByBranch.set(o.branch_id, list);
+  }
+
+  const alertRows: AlertRow[] = alertsError
+    ? []
+    : branches
+        .map((b) => {
+          const result = computeSemaforo({
+            monthlyTargets: goalsByBranchForSemaforo.get(b.id) ?? [],
+            contribs: contribsByBranch.get(b.id) ?? [],
+            opps: oppsByBranch.get(b.id) ?? [],
+            ref,
+          });
+          return {
+            id: b.id,
+            name: b.name,
+            pct: result.attainmentPct,
+            coverage: result.coverage,
+            status: result.status,
+          };
+        })
+        .filter((r) => r.status !== "green");
+
+  const alertColumns: DataTableColumn<AlertRow>[] = [
+    { key: "name", header: "Praça" },
+    {
+      key: "pct",
+      header: "Atingimento %",
+      align: "right",
+      render: (r) => (r.pct === null ? "—" : percent.format(r.pct)),
+    },
+    {
+      key: "coverage",
+      header: "Cobertura",
+      align: "right",
+      render: (r) => formatCoverage(r.coverage),
+    },
+    { key: "status", header: "Semáforo", render: (r) => <SemaforoChip status={r.status} /> },
+  ];
 
   const branchRankingColumns: DataTableColumn<{ key: string; name: string; total: number }>[] = [
     { key: "name", header: "Praça" },
@@ -235,7 +358,13 @@ export default async function DashboardPage() {
           <EmptyState title="Atribuição por assessor chega no M3" />
         </Panel>
         <Panel title="Alertas Críticos">
-          <EmptyState title="Regras de semáforo entram no M3" />
+          {alertsError ? (
+            <EmptyState title="Erro ao carregar dados" />
+          ) : alertRows.length === 0 ? (
+            <EmptyState title="Nenhum alerta — tudo no ritmo" />
+          ) : (
+            <DataTable columns={alertColumns} rows={alertRows} rowKey={(r) => r.id} />
+          )}
         </Panel>
       </div>
     </div>
