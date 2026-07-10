@@ -139,28 +139,30 @@ describe("generateMonthlyCommissions", () => {
     expect(after.some((r) => !beforeIds.has(r.id))).toBe(true);
   });
 
-  it("uma comissão marcada paid sobrevive à regeneração (delete só atinge pending)", async () => {
+  it("fechamento idempotente: comissão paga sobrevive à regeneração E o beneficiário pago NÃO recebe nova pending (sem pagamento em dobro)", async () => {
     const [advisorCommissionBefore] = await sql`
       select id from public.commissions where branch_id = ${branchId} and advisor_id = ${advisorId} and period_start = ${PERIOD_START}`;
     await sql`update public.commissions set status = 'paid' where id = ${advisorCommissionBefore.id}`;
 
     const res = await generateMonthlyCommissions(sql, { periodStart: PERIOD_START, actorId });
-    expect(res.generated).toBeGreaterThanOrEqual(2); // ao menos assessor + executivo desta praça (a paga não é tocada, mas não impede regeração do beneficiário)
+    expect(res.generated).toBeGreaterThanOrEqual(1); // ao menos o executivo desta praça (o assessor já foi pago → pulado)
 
     const rows = await sql`
       select id, advisor_id, executive_id, status from public.commissions
       where branch_id = ${branchId} and period_start = ${PERIOD_START}`;
-    // a paga sobrevive intacta + 2 novas pending (assessor e executivo) = 3 linhas no total
-    expect(rows.length).toBe(3);
+    // a paga sobrevive intacta + APENAS 1 nova pending (executivo). O assessor pago
+    // NÃO ganha uma segunda linha pending — refechar não pode duplicar a obrigação.
+    expect(rows.length).toBe(2);
 
     const paidRow = rows.find((r) => r.id === advisorCommissionBefore.id);
     expect(paidRow).toBeTruthy();
     expect(paidRow!.status).toBe("paid");
 
     const pendingRows = rows.filter((r) => r.status === "pending");
-    expect(pendingRows.length).toBe(2);
-    expect(pendingRows.some((r) => r.advisor_id === advisorId)).toBe(true);
-    expect(pendingRows.some((r) => r.executive_id === executiveId)).toBe(true);
+    expect(pendingRows.length).toBe(1);
+    // o único pending é o executivo; o assessor pago não reaparece como pending
+    expect(pendingRows[0].executive_id).toBe(executiveId);
+    expect(pendingRows.some((r) => r.advisor_id === advisorId)).toBe(false);
   });
 
   it("periodStart fora do formato YYYY-MM-01 rejeita", async () => {

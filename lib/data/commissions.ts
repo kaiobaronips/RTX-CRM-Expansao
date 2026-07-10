@@ -61,11 +61,28 @@ export async function generateMonthlyCommissions(
       delete from public.commissions
       where period_start = ${input.periodStart} and status = 'pending'`;
 
+    // Idempotência do fechamento: beneficiários que já têm uma comissão
+    // NÃO-pending (paid/canceled) neste período já foram processados — não
+    // podem receber uma nova linha pending (senão o re-fechamento duplicaria
+    // a obrigação e permitiria pagamento em dobro). Coletamos esses ids após
+    // apagar os pending para pular a reinserção deles abaixo.
+    const settledRows = await tx`
+      select advisor_id, executive_id
+      from public.commissions
+      where period_start = ${input.periodStart} and status <> 'pending'`;
+    const settledAdvisorIds = new Set(
+      settledRows.filter((r) => r.advisor_id !== null).map((r) => r.advisor_id as string),
+    );
+    const settledExecutiveIds = new Set(
+      settledRows.filter((r) => r.executive_id !== null).map((r) => r.executive_id as string),
+    );
+
     let generated = 0;
 
     // ---- Assessores: base = captação do mês do assessor (todos os advisors, sem filtro de praça ativa) ----
     const advisors = await tx`select id, branch_id from public.advisors`;
     for (const a of advisors) {
+      if (settledAdvisorIds.has(a.id)) continue;
       const contribRows = await tx`
         select amount, contribution_date::text as contribution_date, branch_id, executive_id, advisor_id
         from public.capital_contributions
@@ -117,6 +134,7 @@ export async function generateMonthlyCommissions(
       where b.status = 'active'`;
 
     for (const e of executives) {
+      if (settledExecutiveIds.has(e.id)) continue;
       const investorRows = await tx`
         select current_balance, status
         from public.investors
