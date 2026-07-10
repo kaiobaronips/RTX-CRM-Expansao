@@ -137,6 +137,7 @@ export default async function ExecutivePage({ params }: Props) {
   const investorRows: InvestorRow[] = investorsRes.data ?? [];
   const branchContribRows: ContribRow[] = contribsRes.data ?? [];
   const openOppRows: OppRow[] = openOppsRes.data ?? [];
+  const financialError = Boolean(investorsRes.error || contribsRes.error);
 
   const investors: InvestorLike[] = investorRows.map((r) => ({
     currentBalance: Number(r.current_balance),
@@ -289,7 +290,11 @@ export default async function ExecutivePage({ params }: Props) {
       </header>
 
       <div className="p-6 flex flex-col gap-6">
-        <StatRow items={statItems} />
+        {financialError ? (
+          <EmptyState title="Erro ao carregar dados" />
+        ) : (
+          <StatRow items={statItems} />
+        )}
 
         <div className="grid lg:grid-cols-2 gap-6">
           <Panel title="Metas × Realizado">
