@@ -7,8 +7,15 @@ import { Panel } from "@/components/ui/panel";
 import { EmptyState } from "@/components/ui/empty-state";
 import { DataTable, type DataTableColumn } from "@/components/ui/data-table";
 import { SemaforoChip } from "@/components/ui/semaforo-chip";
+import { Chip } from "@/components/ui/chip";
 import { computeSemaforo } from "@/lib/data/semaforo-status";
-import type { ContribAttr } from "@/lib/formulas/metas";
+import {
+  realizedAccumulated,
+  expectedAccumulated,
+  attainmentPct,
+  type ContribAttr,
+} from "@/lib/formulas/metas";
+import { concentration, executiveAlerts, advisorAlerts } from "@/lib/formulas/performance";
 import type { OppLike } from "@/lib/formulas/forecast";
 import type { Semaforo } from "@/lib/formulas/semaforo";
 
@@ -60,6 +67,7 @@ export default async function DashboardPage() {
     contributionsRes,
     allGoalsRes,
     openOppsRes,
+    advisorGoalsRes,
   ] = await Promise.all([
     supabase.from("branches").select("id,name,status,executive_id"),
     supabase.from("executives").select("id,name,status"),
@@ -87,6 +95,14 @@ export default async function DashboardPage() {
       .from("opportunities")
       .select("potential_value,stage,status,branch_id,executive_id,advisor_id")
       .eq("status", "open"),
+    // metas do mês corrente na dimensão assessor, p/ atingimento dos Alertas de Performance
+    supabase
+      .from("goals")
+      .select("advisor_id,target_amount,period_start")
+      .eq("period_type", "month")
+      .eq("period_start", periodStart)
+      .not("advisor_id", "is", null)
+      .is("executive_id", null),
   ]);
 
   if (branchesRes.error) console.error("dashboard: falha ao buscar praças", branchesRes.error);
@@ -100,6 +116,8 @@ export default async function DashboardPage() {
     console.error("dashboard: falha ao buscar metas (semáforo)", allGoalsRes.error);
   if (openOppsRes.error)
     console.error("dashboard: falha ao buscar oportunidades abertas", openOppsRes.error);
+  if (advisorGoalsRes.error)
+    console.error("dashboard: falha ao buscar metas de assessor", advisorGoalsRes.error);
 
   const branches = branchesRes.data ?? [];
   const executives = executivesRes.data ?? [];
@@ -109,7 +127,15 @@ export default async function DashboardPage() {
   const contributionRows = contributionsRes.data ?? [];
   const allGoalRows = allGoalsRes.data ?? [];
   const openOppRows = openOppsRes.data ?? [];
+  const advisorGoalRows = advisorGoalsRes.data ?? [];
   const alertsError = Boolean(allGoalsRes.error || openOppsRes.error || contributionsRes.error);
+  const performanceAlertsError = Boolean(
+    branchesRes.error ||
+      executivesRes.error ||
+      advisorsRes.error ||
+      contributionsRes.error ||
+      advisorGoalsRes.error,
+  );
 
   const financialError = Boolean(investorsRes.error || contributionsRes.error);
 
@@ -289,6 +315,80 @@ export default async function DashboardPage() {
     { key: "status", header: "Semáforo", render: (r) => <SemaforoChip status={r.status} /> },
   ];
 
+  // Alertas de Performance: concentração por executivo (aportes da praça, todo
+  // o histórico — mesma semântica de executives/[id]) e desempenho do
+  // assessor no mês (atingimento + integralizações — mesma semântica de
+  // advisors/[id]). Uma linha por (pessoa, alerta).
+  type PerformanceAlertRow = {
+    rowKey: string;
+    name: string;
+    tipo: "Executivo" | "Assessor";
+    alert: string;
+  };
+
+  const branchByExecutiveId = new Map(
+    branches.filter((b) => b.executive_id).map((b) => [b.executive_id as string, b]),
+  );
+
+  const advisorGoalsByAdvisor = new Map<string, MonthlyGoal[]>();
+  for (const row of advisorGoalRows) {
+    if (!row.advisor_id) continue;
+    const list = advisorGoalsByAdvisor.get(row.advisor_id) ?? [];
+    list.push({ periodStart: row.period_start, targetAmount: Number(row.target_amount) });
+    advisorGoalsByAdvisor.set(row.advisor_id, list);
+  }
+
+  const executivePerformanceRows: PerformanceAlertRow[] = executives.flatMap((exec) => {
+    const branch = branchByExecutiveId.get(exec.id);
+    if (!branch) return [];
+    const branchContribs = contributions.filter((c) => c.branchId === branch.id);
+    const branchTotal = branchContribs.reduce((sum, c) => sum + c.amount, 0);
+    const execOwn = branchContribs
+      .filter((c) => c.advisorId === null)
+      .reduce((sum, c) => sum + c.amount, 0);
+    const conc = concentration(execOwn, branchTotal);
+    return executiveAlerts({ concentration: conc }).map((alert, i) => ({
+      rowKey: `${exec.id}-${i}`,
+      name: exec.name,
+      tipo: "Executivo" as const,
+      alert,
+    }));
+  });
+
+  const advisorPerformanceRows: PerformanceAlertRow[] = advisors.flatMap((adv) => {
+    const monthContribs: ContribAttr[] = contributions
+      .filter((c) => c.advisorId === adv.id && c.contributionDate.slice(0, 7) === monthKey(ref))
+      .map((c) => ({
+        amount: c.amount,
+        contributionDate: c.contributionDate,
+        branchId: c.branchId ?? "",
+        executiveId: null,
+        advisorId: c.advisorId,
+      }));
+    const integralizations = monthContribs.length;
+    const realized = realizedAccumulated(monthContribs, monthKey(ref), monthKey(ref));
+    const expected = expectedAccumulated(advisorGoalsByAdvisor.get(adv.id) ?? [], ref);
+    const pct = attainmentPct(realized, expected);
+    return advisorAlerts({ attainmentPct: pct, integralizationsThisMonth: integralizations }).map(
+      (alert, i) => ({
+        rowKey: `${adv.id}-${i}`,
+        name: adv.name,
+        tipo: "Assessor" as const,
+        alert,
+      }),
+    );
+  });
+
+  const performanceAlertRows: PerformanceAlertRow[] = performanceAlertsError
+    ? []
+    : [...executivePerformanceRows, ...advisorPerformanceRows];
+
+  const performanceAlertColumns: DataTableColumn<PerformanceAlertRow>[] = [
+    { key: "name", header: "Pessoa" },
+    { key: "tipo", header: "Tipo", render: (r) => <Chip>{r.tipo}</Chip> },
+    { key: "alert", header: "Alerta" },
+  ];
+
   const branchRankingColumns: DataTableColumn<{ key: string; name: string; total: number }>[] = [
     { key: "name", header: "Praça" },
     { key: "total", header: "Captação", align: "right", render: (r) => currency.format(r.total) },
@@ -411,6 +511,19 @@ export default async function DashboardPage() {
             <EmptyState title="Nenhum alerta — tudo no ritmo" />
           ) : (
             <DataTable columns={alertColumns} rows={alertRows} rowKey={(r) => r.id} />
+          )}
+        </Panel>
+        <Panel title="Alertas de Performance">
+          {performanceAlertsError ? (
+            <EmptyState title="Erro ao carregar dados" />
+          ) : performanceAlertRows.length === 0 ? (
+            <EmptyState title="Nenhum alerta de performance" />
+          ) : (
+            <DataTable
+              columns={performanceAlertColumns}
+              rows={performanceAlertRows}
+              rowKey={(r) => r.rowKey}
+            />
           )}
         </Panel>
       </div>
