@@ -328,6 +328,83 @@ export type Database = {
           },
         ]
       }
+      commissions: {
+        Row: {
+          advisor_id: string | null
+          base_amount: number
+          branch_id: string
+          commission_amount: number
+          commission_rate: number
+          created_at: string
+          executive_id: string | null
+          id: string
+          period_end: string
+          period_start: string
+          status: string
+          updated_at: string
+          user_id: string | null
+        }
+        Insert: {
+          advisor_id?: string | null
+          base_amount: number
+          branch_id: string
+          commission_amount: number
+          commission_rate: number
+          created_at?: string
+          executive_id?: string | null
+          id?: string
+          period_end: string
+          period_start: string
+          status?: string
+          updated_at?: string
+          user_id?: string | null
+        }
+        Update: {
+          advisor_id?: string | null
+          base_amount?: number
+          branch_id?: string
+          commission_amount?: number
+          commission_rate?: number
+          created_at?: string
+          executive_id?: string | null
+          id?: string
+          period_end?: string
+          period_start?: string
+          status?: string
+          updated_at?: string
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "commissions_advisor_id_fkey"
+            columns: ["advisor_id"]
+            isOneToOne: false
+            referencedRelation: "advisors"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "commissions_branch_id_fkey"
+            columns: ["branch_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "commissions_executive_id_fkey"
+            columns: ["executive_id"]
+            isOneToOne: false
+            referencedRelation: "executives"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "commissions_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       executives: {
         Row: {
           branch_id: string
