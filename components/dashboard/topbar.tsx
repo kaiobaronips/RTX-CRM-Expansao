@@ -1,6 +1,6 @@
 export function Topbar() {
   return (
-    <header className="h-[58px] shrink-0 flex items-center gap-4 px-5 bg-[var(--bg-surface)] border-b border-[var(--border)]">
+    <header className="h-[58px] shrink-0 flex items-center gap-4 px-5 bg-[var(--bg-surface)] border-b border-[var(--border)] print:hidden">
       <input
         type="search"
         placeholder="Buscar…"

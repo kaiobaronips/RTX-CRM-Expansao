@@ -1,39 +1,19 @@
-import type { ReactNode } from "react";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { REPORTS, getReport } from "@/lib/reports/registry";
 import { parseReportFilters } from "@/lib/reports/filters";
-import type { ReportColumn, ReportRow } from "@/lib/reports/types";
-import type { Semaforo } from "@/lib/formulas/semaforo";
-import { formatDateBR } from "@/lib/format";
+import type { ReportRow } from "@/lib/reports/types";
+import { renderCell, formatTotal } from "@/lib/reports/render";
 import { Panel } from "@/components/ui/panel";
 import { StatRow } from "@/components/ui/stat-row";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Button } from "@/components/ui/button";
 import { DataTable, type DataTableColumn } from "@/components/ui/data-table";
-import { SemaforoChip } from "@/components/ui/semaforo-chip";
-
-const currency = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
-const percent = new Intl.NumberFormat("pt-BR", {
-  style: "percent",
-  minimumFractionDigits: 2,
-  maximumFractionDigits: 2,
-});
 
 const SELECT_CLASS =
   "h-8 px-3 bg-[var(--bg-surface)] border border-[var(--border-strong)] text-[14px] focus:outline-none focus-visible:outline-2 focus-visible:outline-[var(--accent)] focus-visible:-outline-offset-1";
 
 const ACTION_LINK_CLASS =
   "inline-flex items-center gap-2 font-medium h-7 px-2 text-[12px] bg-[var(--bg-surface)] text-[var(--text)] border border-[var(--border-strong)] hover:bg-[var(--bg-control)] focus-visible:outline-2 focus-visible:outline-[var(--accent)] focus-visible:-outline-offset-1";
-
-const LABEL_TO_STATUS: Record<string, Semaforo> = {
-  "No ritmo": "green",
-  "Atenção": "yellow",
-  "Crítico": "red",
-};
-
-function labelToStatus(label: string): Semaforo {
-  return LABEL_TO_STATUS[label] ?? "yellow";
-}
 
 /** Mês corrente no formato `YYYY-MM`, derivado via constructor numérico do Date (nunca de string). */
 function currentMonthKey(): string {
@@ -59,30 +39,6 @@ function lastTwelveMonths(): { value: string; label: string }[] {
     months.push({ value: `${yyyy}-${mm}`, label: formatter.format(d) });
   }
   return months;
-}
-
-function renderCell(column: ReportColumn, value: string | number | null): ReactNode {
-  if (column.key === "semaforo") {
-    return <SemaforoChip status={labelToStatus(String(value ?? ""))} />;
-  }
-  switch (column.format) {
-    case "currency":
-      return value === null || value === undefined ? "—" : currency.format(Number(value));
-    case "percent":
-      return value === null || value === undefined ? "—" : percent.format(Number(value));
-    case "date":
-      return formatDateBR(value === null || value === undefined ? null : String(value));
-    case "number":
-      return value === null || value === undefined ? "—" : String(value);
-    default:
-      return String(value ?? "");
-  }
-}
-
-function formatTotal(column: ReportColumn | undefined, value: number): string {
-  if (column?.format === "percent") return percent.format(value);
-  if (column?.format === "number") return String(value);
-  return currency.format(value);
 }
 
 type Props = {

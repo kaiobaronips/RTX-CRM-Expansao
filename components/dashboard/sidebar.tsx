@@ -21,7 +21,7 @@ export function Sidebar({ profileName, profileRole }: Props) {
   const pathname = usePathname();
 
   return (
-    <aside className="w-[256px] shrink-0 h-screen sticky top-0 flex flex-col bg-[var(--bg-sidebar)]">
+    <aside className="w-[256px] shrink-0 h-screen sticky top-0 flex flex-col bg-[var(--bg-sidebar)] print:hidden">
       <div className="h-[57px] shrink-0 bg-[var(--bg-sidebar-top)]">
         <AccountMenu
           profileName={profileName}
