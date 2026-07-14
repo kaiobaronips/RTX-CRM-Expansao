@@ -3,6 +3,7 @@ import { parseReportFilters } from "@/lib/reports/filters";
 import { toCsv } from "@/lib/export/csv";
 import { toXlsx } from "@/lib/export/xlsx";
 import { createServerSupabase } from "@/lib/supabase/server";
+import { getCurrentProfile } from "@/lib/auth/session";
 
 function pad(n: number): string {
   return String(n).padStart(2, "0");
@@ -15,6 +16,15 @@ function todayStamp(): string {
 }
 
 export async function GET(request: Request): Promise<Response> {
+  // Route handlers NÃO são embrulhados pelo layout de `(dashboard)` (que faz o
+  // guard de sessão das páginas), e o matcher do middleware não cobre /reports.
+  // A RLS já impede vazamento (sem sessão = relatório vazio), mas guardamos a
+  // borda explicitamente para o endpoint de exportação de dados.
+  const profile = await getCurrentProfile();
+  if (!profile) {
+    return new Response("Não autorizado", { status: 401 });
+  }
+
   const url = new URL(request.url);
   const sp = url.searchParams;
 
