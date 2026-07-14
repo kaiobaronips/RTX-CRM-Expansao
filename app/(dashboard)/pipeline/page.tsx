@@ -5,7 +5,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { DataTable, type DataTableColumn } from "@/components/ui/data-table";
 import { SemaforoChip } from "@/components/ui/semaforo-chip";
 import { getStageProbabilities } from "@/lib/data/stage-probabilities";
-import { ACTIVE_FUNNEL_STAGES, type FunnelStage } from "@/lib/formulas/pipeline";
+import { ACTIVE_FUNNEL_STAGES, STAGE_LABELS, type FunnelStage } from "@/lib/formulas/pipeline";
 import {
   isOpen,
   pipelineAberto,
@@ -27,15 +27,6 @@ const multiplier = new Intl.NumberFormat("pt-BR", {
   minimumFractionDigits: 1,
   maximumFractionDigits: 1,
 });
-
-const STAGE_LABELS: Record<FunnelStage, string> = {
-  lead_generated: "Lead gerado",
-  qualified: "Lead qualificado",
-  meeting_done: "Reunião realizada",
-  proposal_sent: "Proposta apresentada",
-  closed_won: "Cotista integralizado",
-  closed_lost: "Perdido",
-};
 
 const SEM_EXECUTIVO = "__sem_executivo__";
 const SEM_ASSESSOR = "__sem_assessor__";

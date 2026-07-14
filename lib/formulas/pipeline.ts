@@ -29,6 +29,24 @@ export function stageProbability(stage: FunnelStage): number {
 }
 
 /**
+ * Rótulos pt-BR das etapas do funil — fonte única usada pela tela `/pipeline`
+ * e pelo relatório `pipeline` (Task 3 M5). Não duplicar este mapa.
+ */
+export const STAGE_LABELS: Record<FunnelStage, string> = {
+  lead_generated: "Lead gerado",
+  qualified: "Lead qualificado",
+  meeting_done: "Reunião realizada",
+  proposal_sent: "Proposta apresentada",
+  closed_won: "Cotista integralizado",
+  closed_lost: "Perdido",
+};
+
+/** Resolve o rótulo pt-BR de uma etapa; devolve o slug bruto se desconhecido. */
+export function stageLabel(stage: string): string {
+  return STAGE_LABELS[stage as FunnelStage] ?? stage;
+}
+
+/**
  * Etapas ativas do funil (fora closed_won/closed_lost) — usado pelo kanban de
  * oportunidades (/crm) para renderizar as colunas em aberto e para limitar a
  * navegação de `moveOpportunityStage`. Ganhar/perder são ações dedicadas, não
