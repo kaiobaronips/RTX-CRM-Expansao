@@ -1,7 +1,8 @@
 import type { ReactNode } from "react";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { REPORTS, getReport } from "@/lib/reports/registry";
-import type { ReportColumn, ReportFilters, ReportRow } from "@/lib/reports/types";
+import { parseReportFilters } from "@/lib/reports/filters";
+import type { ReportColumn, ReportRow } from "@/lib/reports/types";
 import type { Semaforo } from "@/lib/formulas/semaforo";
 import { formatDateBR } from "@/lib/format";
 import { Panel } from "@/components/ui/panel";
@@ -23,9 +24,6 @@ const SELECT_CLASS =
 
 const ACTION_LINK_CLASS =
   "inline-flex items-center gap-2 font-medium h-7 px-2 text-[12px] bg-[var(--bg-surface)] text-[var(--text)] border border-[var(--border-strong)] hover:bg-[var(--bg-control)] focus-visible:outline-2 focus-visible:outline-[var(--accent)] focus-visible:-outline-offset-1";
-
-const MES_RE = /^\d{4}-\d{2}$/;
-const UUID_RE = /^[0-9a-f-]{36}$/i;
 
 const LABEL_TO_STATUS: Record<string, Semaforo> = {
   "No ritmo": "green",
@@ -104,17 +102,15 @@ export default async function ReportsPage({ searchParams }: Props) {
   const definition = getReport(sp.report ?? "") ?? REPORTS[0];
   const supports = new Set(definition.supportedFilters);
 
-  const currentMonth = currentMonthKey();
-  const mesInicial = sp.mesInicial && MES_RE.test(sp.mesInicial) ? sp.mesInicial : currentMonth;
-  const mesFinal = sp.mesFinal && MES_RE.test(sp.mesFinal) ? sp.mesFinal : currentMonth;
+  const urlParams = new URLSearchParams();
+  for (const [key, value] of Object.entries(sp)) {
+    if (value) urlParams.set(key, value);
+  }
+  const filters = parseReportFilters(urlParams, definition);
 
-  const filters: ReportFilters = {};
-  if (supports.has("periodStart")) filters.periodStart = `${mesInicial}-01`;
-  if (supports.has("periodEnd")) filters.periodEnd = `${mesFinal}-01`;
-  if (supports.has("branchId") && sp.branch && UUID_RE.test(sp.branch)) filters.branchId = sp.branch;
-  if (supports.has("executiveId") && sp.exec && UUID_RE.test(sp.exec)) filters.executiveId = sp.exec;
-  if (supports.has("advisorId") && sp.advisor && UUID_RE.test(sp.advisor)) filters.advisorId = sp.advisor;
-  if (supports.has("status") && sp.status) filters.status = sp.status;
+  const currentMonth = currentMonthKey();
+  const mesInicial = filters.periodStart ? filters.periodStart.slice(0, 7) : currentMonth;
+  const mesFinal = filters.periodEnd ? filters.periodEnd.slice(0, 7) : currentMonth;
 
   const supabase = await createServerSupabase();
 
