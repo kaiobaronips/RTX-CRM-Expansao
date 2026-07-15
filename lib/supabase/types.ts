@@ -529,6 +529,54 @@ export type Database = {
           },
         ]
       }
+      integration_runs: {
+        Row: {
+          created_at: string
+          errors: Json
+          finished_at: string | null
+          id: string
+          kind: string
+          rows_created: number
+          rows_skipped: number
+          rows_total: number
+          rows_updated: number
+          source: string
+          started_at: string
+          status: string
+          user_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          errors?: Json
+          finished_at?: string | null
+          id?: string
+          kind?: string
+          rows_created?: number
+          rows_skipped?: number
+          rows_total?: number
+          rows_updated?: number
+          source: string
+          started_at?: string
+          status: string
+          user_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          errors?: Json
+          finished_at?: string | null
+          id?: string
+          kind?: string
+          rows_created?: number
+          rows_skipped?: number
+          rows_total?: number
+          rows_updated?: number
+          source?: string
+          started_at?: string
+          status?: string
+          user_id?: string | null
+        }
+        Relationships: []
+      }
       investors: {
         Row: {
           branch_id: string
@@ -613,6 +661,7 @@ export type Database = {
           full_name: string
           funnel_stage: string
           id: string
+          last_synced_at: string | null
           lead_status: string
           next_action: string | null
           next_action_date: string | null
@@ -621,6 +670,7 @@ export type Database = {
           potential_ticket: number | null
           product_id: string | null
           profile: string | null
+          source: string | null
           state: string | null
           temperature: string
           updated_at: string
@@ -641,6 +691,7 @@ export type Database = {
           full_name: string
           funnel_stage?: string
           id?: string
+          last_synced_at?: string | null
           lead_status?: string
           next_action?: string | null
           next_action_date?: string | null
@@ -649,6 +700,7 @@ export type Database = {
           potential_ticket?: number | null
           product_id?: string | null
           profile?: string | null
+          source?: string | null
           state?: string | null
           temperature?: string
           updated_at?: string
@@ -669,6 +721,7 @@ export type Database = {
           full_name?: string
           funnel_stage?: string
           id?: string
+          last_synced_at?: string | null
           lead_status?: string
           next_action?: string | null
           next_action_date?: string | null
@@ -677,6 +730,7 @@ export type Database = {
           potential_ticket?: number | null
           product_id?: string | null
           profile?: string | null
+          source?: string | null
           state?: string | null
           temperature?: string
           updated_at?: string
