@@ -12,5 +12,6 @@ export const NAV_ITEMS: NavItem[] = [
   { label: "Assessores", href: "/advisors", enabled: true },
   { label: "Relatórios", href: "/reports", enabled: true },
   { label: "Integrações", href: "/integracoes", enabled: true },
+  { label: "Governança", href: "/governanca", enabled: true },
   { label: "Configurações", href: "/settings", enabled: true },
 ];
