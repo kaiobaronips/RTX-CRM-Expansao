@@ -1128,6 +1128,90 @@ export type Database = {
         }
         Relationships: []
       }
+      weekly_reports: {
+        Row: {
+          achievement_percentage: number | null
+          below_weekly_meta: boolean
+          branch_id: string
+          contributions_done: number
+          created_at: string
+          executive_id: string | null
+          id: string
+          meetings_done: number
+          monthly_goal: number
+          notes: string | null
+          open_pipeline: number
+          pipeline_coverage: number | null
+          qualified_leads: number
+          realized_amount: number
+          traffic_light_status: string
+          updated_at: string
+          week_end: string
+          week_start: string
+          weekly_target: number
+          weighted_pipeline: number
+        }
+        Insert: {
+          achievement_percentage?: number | null
+          below_weekly_meta?: boolean
+          branch_id: string
+          contributions_done?: number
+          created_at?: string
+          executive_id?: string | null
+          id?: string
+          meetings_done?: number
+          monthly_goal?: number
+          notes?: string | null
+          open_pipeline?: number
+          pipeline_coverage?: number | null
+          qualified_leads?: number
+          realized_amount?: number
+          traffic_light_status: string
+          updated_at?: string
+          week_end: string
+          week_start: string
+          weekly_target?: number
+          weighted_pipeline?: number
+        }
+        Update: {
+          achievement_percentage?: number | null
+          below_weekly_meta?: boolean
+          branch_id?: string
+          contributions_done?: number
+          created_at?: string
+          executive_id?: string | null
+          id?: string
+          meetings_done?: number
+          monthly_goal?: number
+          notes?: string | null
+          open_pipeline?: number
+          pipeline_coverage?: number | null
+          qualified_leads?: number
+          realized_amount?: number
+          traffic_light_status?: string
+          updated_at?: string
+          week_end?: string
+          week_start?: string
+          weekly_target?: number
+          weighted_pipeline?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "weekly_reports_branch_id_fkey"
+            columns: ["branch_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "weekly_reports_executive_id_fkey"
+            columns: ["executive_id"]
+            isOneToOne: false
+            referencedRelation: "executives"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
