@@ -159,13 +159,17 @@ describe("importLeads", () => {
 
     expect(res.created).toBe(2);
     expect(res.skipped).toBe(2); // 1 issue de parse + 1 praça inexistente
-    expect(res.total).toBe(5); // 3 records + 1 issue já contado + 1 skip... total = records.length + skipped
+    // total = created + updated + skipped (reconcilia: 2 + 0 + 2 = 4). Corresponde às
+    // 4 linhas de entrada reais (3 records + 1 issue de parse), sem dupla contagem do
+    // record de praça inexistente.
+    expect(res.total).toBe(4);
 
     const [run] = await sql`select * from public.integration_runs where id=${res.runId}`;
     expect(run.user_id).toBe(actorId);
     expect(run.rows_created).toBe(2);
     expect(run.rows_updated).toBe(0);
     expect(run.rows_skipped).toBe(2);
+    expect(run.rows_total).toBe(4); // reconcilia: created + updated + skipped
     expect(run.status).toBe("partial");
     expect(run.errors.length).toBeGreaterThanOrEqual(2);
 

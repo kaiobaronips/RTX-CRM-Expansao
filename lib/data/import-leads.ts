@@ -94,12 +94,17 @@ export async function importLeads(db: Sql, input: ImportLeadsInput): Promise<Imp
     }
 
     const status = errors.length === 0 ? "success" : created + updated === 0 ? "failed" : "partial";
+    // Total de linhas de entrada = criadas + atualizadas + ignoradas. Cobre tanto os
+    // registros parseados (records) quanto as linhas descartadas no parse (issues), sem
+    // dupla contagem dos records que foram ignorados (ex.: praça inexistente). Garante
+    // que total === created + updated + skipped reconcilie na tela e no integration_runs.
+    const total = created + updated + skipped;
 
     const [run] = await tx`
       insert into public.integration_runs
         (source, kind, status, rows_total, rows_created, rows_updated, rows_skipped, errors, started_at, finished_at, user_id)
       values
-        (${input.source}, 'lead_import', ${status}, ${input.records.length + skipped}, ${created}, ${updated}, ${skipped}, ${tx.json(errors)}, now(), now(), ${input.actorId})
+        (${input.source}, 'lead_import', ${status}, ${total}, ${created}, ${updated}, ${skipped}, ${tx.json(errors)}, now(), now(), ${input.actorId})
       returning id`;
     const runId = run.id;
 
@@ -109,7 +114,7 @@ export async function importLeads(db: Sql, input: ImportLeadsInput): Promise<Imp
 
     return {
       runId,
-      total: input.records.length + skipped,
+      total,
       created,
       updated,
       skipped,
