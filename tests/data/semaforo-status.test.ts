@@ -81,3 +81,30 @@ describe("computeSemaforo", () => {
     expect(result.status).toBe("green");
   });
 });
+
+describe("computeSemaforo — fator de 2 ciclos (weeklyBelowStreak)", () => {
+  // atingimento verde (realizado >= esperado) e cobertura verde; streak deve rebaixar p/ amarelo
+  const greenInput = {
+    monthlyTargets: [{ periodStart: "2026-07-01", targetAmount: 1000 }],
+    contribs: [contrib(5000, "2026-07-05")],
+    opps: [opp(100000)],
+    ref: new Date(2026, 6, 31),
+  };
+
+  it("sem streak: status inalterado (verde)", () => {
+    expect(computeSemaforo({ ...greenInput }).status).toBe("green");
+  });
+
+  it("streak 1: sem efeito (verde)", () => {
+    expect(computeSemaforo({ ...greenInput, weeklyBelowStreak: 1 }).status).toBe("green");
+  });
+
+  it("streak >= 2: piso amarelo mesmo com atingimento/cobertura verdes", () => {
+    expect(computeSemaforo({ ...greenInput, weeklyBelowStreak: 2 }).status).toBe("yellow");
+  });
+
+  it("streak >= 2 não rebaixa um vermelho (pior-dos-três permanece vermelho)", () => {
+    const redInput = { ...greenInput, contribs: [], weeklyBelowStreak: 3 };
+    expect(computeSemaforo(redInput).status).toBe("red");
+  });
+});

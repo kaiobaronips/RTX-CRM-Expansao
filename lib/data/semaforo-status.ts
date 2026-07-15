@@ -6,7 +6,7 @@ import {
   type ContribAttr,
 } from "@/lib/formulas/metas";
 import { pipelineAberto, coverage, type OppLike } from "@/lib/formulas/forecast";
-import { semaforo, type Semaforo } from "@/lib/formulas/semaforo";
+import { semaforo, worstOf, type Semaforo } from "@/lib/formulas/semaforo";
 
 /** Escopo de uma dimensão (praça/executivo/assessor) — documental, os fetches já filtram por ele. */
 export type DimensionScope = { branchId?: string; executiveId?: string; advisorId?: string };
@@ -19,6 +19,8 @@ export type ComputeSemaforoInput = {
   /** Oportunidades ABERTAS já filtradas para a dimensão (pode conter fechadas — `pipelineAberto` filtra). */
   opps: OppLike[];
   ref: Date;
+  /** Nº de ciclos semanais consecutivos abaixo da meta semanal (opcional). >= 2 aplica piso amarelo. */
+  weeklyBelowStreak?: number;
 };
 
 export type ComputeSemaforoResult = {
@@ -47,12 +49,13 @@ export type ComputeSemaforoResult = {
 export function computeSemaforo(input: ComputeSemaforoInput): ComputeSemaforoResult {
   const { monthlyTargets, contribs, opps, ref } = input;
   const pipeline = pipelineAberto(opps);
+  const streakStatus: Semaforo = (input.weeklyBelowStreak ?? 0) >= 2 ? "yellow" : "green";
 
   if (monthlyTargets.length === 0) {
     // Sem metas definidas para a dimensão: sem denominador, não há ritmo a medir.
     const cov = coverage(pipeline, 0);
     return {
-      status: semaforo(null, cov, 0),
+      status: worstOf(semaforo(null, cov, 0), streakStatus),
       attainmentPct: null,
       coverage: cov,
       metaRestanteValue: 0,
@@ -69,6 +72,7 @@ export function computeSemaforo(input: ComputeSemaforoInput): ComputeSemaforoRes
   const metaRestanteValue = metaRestante(expected, realized);
   const cov = coverage(pipeline, metaRestanteValue);
   const status = semaforo(pct, cov, metaRestanteValue);
+  const finalStatus = worstOf(status, streakStatus);
 
-  return { status, attainmentPct: pct, coverage: cov, metaRestanteValue };
+  return { status: finalStatus, attainmentPct: pct, coverage: cov, metaRestanteValue };
 }
