@@ -9,6 +9,7 @@ import { DataTable, type DataTableColumn } from "@/components/ui/data-table";
 import { SemaforoChip } from "@/components/ui/semaforo-chip";
 import { Chip } from "@/components/ui/chip";
 import { computeSemaforo } from "@/lib/data/semaforo-status";
+import { weeklyStreakByBranch } from "@/lib/data/weekly-streak";
 import {
   realizedAccumulated,
   expectedAccumulated,
@@ -278,6 +279,11 @@ export default async function DashboardPage() {
     oppsByBranch.set(o.branch_id, list);
   }
 
+  const streaks = await weeklyStreakByBranch(
+    supabase,
+    branches.map((b) => b.id),
+  );
+
   const alertRows: AlertRow[] = alertsError
     ? []
     : branches
@@ -287,6 +293,7 @@ export default async function DashboardPage() {
             contribs: contribsByBranch.get(b.id) ?? [],
             opps: oppsByBranch.get(b.id) ?? [],
             ref,
+            weeklyBelowStreak: streaks.get(b.id) ?? 0,
           });
           return {
             id: b.id,

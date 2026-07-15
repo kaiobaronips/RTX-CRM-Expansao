@@ -6,6 +6,7 @@ import { Chip } from "@/components/ui/chip";
 import { DataTable, type DataTableColumn } from "@/components/ui/data-table";
 import { SemaforoChip } from "@/components/ui/semaforo-chip";
 import { computeSemaforo } from "@/lib/data/semaforo-status";
+import { weeklyStreakByBranch } from "@/lib/data/weekly-streak";
 import type { ContribAttr } from "@/lib/formulas/metas";
 import type { OppLike } from "@/lib/formulas/forecast";
 import type { Semaforo } from "@/lib/formulas/semaforo";
@@ -96,6 +97,11 @@ export default async function ExecutivesPage() {
     oppsByExecutive.set(o.executive_id, list);
   }
 
+  const execBranchIds = (executivesRes.data ?? [])
+    .map((e) => e.branch_id)
+    .filter((x): x is string => !!x);
+  const streaks = await weeklyStreakByBranch(supabase, execBranchIds);
+
   const rows: ExecutiveRow[] = (executivesRes.data ?? []).map((e) => {
     const branch = e.branches as unknown as { name: string } | null;
     const semaforo = computeSemaforo({
@@ -103,6 +109,7 @@ export default async function ExecutivesPage() {
       contribs: contribsByExecutive.get(e.id) ?? [],
       opps: oppsByExecutive.get(e.id) ?? [],
       ref,
+      weeklyBelowStreak: streaks.get(e.branch_id) ?? 0,
     }).status;
     return {
       id: e.id,

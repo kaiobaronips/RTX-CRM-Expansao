@@ -12,6 +12,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { DataTable, type DataTableColumn } from "@/components/ui/data-table";
 import { SemaforoChip } from "@/components/ui/semaforo-chip";
 import { computeSemaforo } from "@/lib/data/semaforo-status";
+import { weeklyStreakByBranch } from "@/lib/data/weekly-streak";
 import type { ContribAttr } from "@/lib/formulas/metas";
 import type { OppLike } from "@/lib/formulas/forecast";
 import { BRANCH_STATUS_LABELS, BRANCH_STATUS_TONES } from "../status";
@@ -168,6 +169,7 @@ export default async function BranchPage({ params }: Props) {
     executiveId: o.executive_id,
     advisorId: o.advisor_id,
   }));
+  const branchStreaks = await weeklyStreakByBranch(supabase, [id]);
   const branchSemaforo = computeSemaforo({
     monthlyTargets: monthlyGoals.map((g) => ({
       periodStart: g.periodStart,
@@ -176,6 +178,7 @@ export default async function BranchPage({ params }: Props) {
     contribs: branchContribs,
     opps: branchOpenOpps,
     ref,
+    weeklyBelowStreak: branchStreaks.get(id) ?? 0,
   }).status;
 
   const statItems = [
