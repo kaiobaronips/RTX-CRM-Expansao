@@ -81,6 +81,34 @@ export default async function GovernancaPrintPage({ searchParams }: Props) {
   const totalRealizado = rows.reduce((sum, r) => sum + r.realizedAmount, 0);
   const totalPipeline = rows.reduce((sum, r) => sum + r.openPipeline, 0);
 
+  const decisionsRes = await supabase
+    .from("governance_decisions")
+    .select(
+      "id,week_start,branch_id,decision,responsible_user_id,next_step,due_date,status, branches(name), responsible:profiles!governance_decisions_responsible_user_id_fkey(name)",
+    )
+    .eq("week_start", week)
+    .order("created_at");
+
+  const decisionRows = decisionsRes.error
+    ? []
+    : (decisionsRes.data ?? []).map((r) => {
+        const b = r.branches as { name: string } | { name: string }[] | null;
+        const branchName = Array.isArray(b) ? (b[0]?.name ?? "Consolidada") : (b?.name ?? "Consolidada");
+        const resp = r.responsible as { name: string } | { name: string }[] | null;
+        const responsibleName = Array.isArray(resp) ? (resp[0]?.name ?? "—") : (resp?.name ?? "—");
+        const statusLabel =
+          r.status === "done" ? "Concluída" : r.status === "canceled" ? "Cancelada" : "Aberta";
+        return {
+          id: r.id as string,
+          decision: r.decision as string,
+          branchName,
+          responsibleName,
+          nextStep: (r.next_step as string | null) ?? "—",
+          dueDate: r.due_date ? formatDateBR(r.due_date as string) : "—",
+          statusLabel,
+        };
+      });
+
   return (
     <div className="p-6 print:p-0 print-report">
       <header className="mb-6 border-b border-[var(--border-strong)] pb-4">
@@ -199,6 +227,70 @@ export default async function GovernancaPrintPage({ searchParams }: Props) {
           </tfoot>
         </table>
       </div>
+
+      {decisionRows.length > 0 ? (
+        <div className="mt-8">
+          <h2 className="text-[14px] font-semibold text-[var(--text)] mb-2">
+            Decisões da semana
+          </h2>
+          <div className="overflow-x-auto">
+            <table className="w-full border-collapse">
+              <thead>
+                <tr className="border-b border-[var(--border-strong)]">
+                  <th
+                    scope="col"
+                    className="py-2 px-3 text-[11px] font-semibold uppercase tracking-[0.28px] text-[var(--text-secondary)] text-left"
+                  >
+                    Decisão
+                  </th>
+                  <th
+                    scope="col"
+                    className="py-2 px-3 text-[11px] font-semibold uppercase tracking-[0.28px] text-[var(--text-secondary)] text-left"
+                  >
+                    Praça
+                  </th>
+                  <th
+                    scope="col"
+                    className="py-2 px-3 text-[11px] font-semibold uppercase tracking-[0.28px] text-[var(--text-secondary)] text-left"
+                  >
+                    Responsável
+                  </th>
+                  <th
+                    scope="col"
+                    className="py-2 px-3 text-[11px] font-semibold uppercase tracking-[0.28px] text-[var(--text-secondary)] text-left"
+                  >
+                    Próximo passo
+                  </th>
+                  <th
+                    scope="col"
+                    className="py-2 px-3 text-[11px] font-semibold uppercase tracking-[0.28px] text-[var(--text-secondary)] text-left"
+                  >
+                    Prazo
+                  </th>
+                  <th
+                    scope="col"
+                    className="py-2 px-3 text-[11px] font-semibold uppercase tracking-[0.28px] text-[var(--text-secondary)] text-left"
+                  >
+                    Status
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {decisionRows.map((r) => (
+                  <tr key={r.id} className="border-b border-[var(--border)]">
+                    <td className="py-2 px-3 text-[13px] text-[var(--text)] text-left">{r.decision}</td>
+                    <td className="py-2 px-3 text-[13px] text-[var(--text)] text-left">{r.branchName}</td>
+                    <td className="py-2 px-3 text-[13px] text-[var(--text)] text-left">{r.responsibleName}</td>
+                    <td className="py-2 px-3 text-[13px] text-[var(--text)] text-left">{r.nextStep}</td>
+                    <td className="py-2 px-3 text-[13px] text-[var(--text)] text-left">{r.dueDate}</td>
+                    <td className="py-2 px-3 text-[13px] text-[var(--text)] text-left">{r.statusLabel}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      ) : null}
 
       <PrintTrigger />
     </div>

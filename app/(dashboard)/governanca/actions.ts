@@ -1,12 +1,15 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { requireRole } from "@/lib/auth/session";
+import { requireRole, getCurrentProfile } from "@/lib/auth/session";
 import { getDb } from "@/lib/db";
 import { generateWeeklyReports } from "@/lib/data/weekly-reports";
 import { isoWeekRange } from "@/lib/formulas/weekly";
+import { createServerSupabase } from "@/lib/supabase/server";
+import { createDecision, updateDecision } from "@/lib/data/governance-decisions";
 
 export type WeeklyActionState = { ok?: true; error?: string; generated?: number };
+export type DecisionActionState = { ok?: true; error?: string };
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -48,4 +51,62 @@ export async function generateWeeklyAction(
 
   revalidatePath("/governanca");
   return { ok: true, generated };
+}
+
+export async function createDecisionAction(
+  _prev: DecisionActionState,
+  formData: FormData,
+): Promise<DecisionActionState> {
+  const profile = await getCurrentProfile();
+  if (!profile) return { error: "Sem permissão." };
+
+  const weekStart = String(formData.get("weekStart") ?? "");
+  const branchIdRaw = String(formData.get("branchId") ?? "");
+  const decision = String(formData.get("decision") ?? "");
+  const responsibleUserIdRaw = String(formData.get("responsibleUserId") ?? "");
+  const nextStepRaw = String(formData.get("nextStep") ?? "");
+  const dueDateRaw = String(formData.get("dueDate") ?? "");
+
+  const supabase = await createServerSupabase();
+  const r = await createDecision(supabase, {
+    weekStart,
+    branchId: branchIdRaw === "" ? null : branchIdRaw,
+    decision,
+    responsibleUserId: responsibleUserIdRaw === "" ? null : responsibleUserIdRaw,
+    nextStep: nextStepRaw === "" ? null : nextStepRaw,
+    dueDate: dueDateRaw === "" ? null : dueDateRaw,
+  });
+
+  revalidatePath("/governanca");
+  return "error" in r ? { error: r.error } : { ok: true };
+}
+
+export async function updateDecisionAction(
+  _prev: DecisionActionState,
+  formData: FormData,
+): Promise<DecisionActionState> {
+  const profile = await getCurrentProfile();
+  if (!profile) return { error: "Sem permissão." };
+
+  const id = String(formData.get("id") ?? "");
+  const branchIdRaw = String(formData.get("branchId") ?? "");
+  const decision = String(formData.get("decision") ?? "");
+  const responsibleUserIdRaw = String(formData.get("responsibleUserId") ?? "");
+  const nextStepRaw = String(formData.get("nextStep") ?? "");
+  const dueDateRaw = String(formData.get("dueDate") ?? "");
+  const status = String(formData.get("status") ?? "");
+
+  const supabase = await createServerSupabase();
+  const r = await updateDecision(supabase, {
+    id,
+    decision,
+    branchId: branchIdRaw === "" ? null : branchIdRaw,
+    responsibleUserId: responsibleUserIdRaw === "" ? null : responsibleUserIdRaw,
+    nextStep: nextStepRaw === "" ? null : nextStepRaw,
+    dueDate: dueDateRaw === "" ? null : dueDateRaw,
+    ...(status !== "" ? { status } : {}),
+  });
+
+  revalidatePath("/governanca");
+  return "error" in r ? { error: r.error } : { ok: true };
 }

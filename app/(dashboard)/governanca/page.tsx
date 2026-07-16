@@ -9,7 +9,9 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { Button } from "@/components/ui/button";
 import { DataTable, type DataTableColumn } from "@/components/ui/data-table";
 import { SemaforoChip } from "@/components/ui/semaforo-chip";
+import { Chip } from "@/components/ui/chip";
 import { GenerateWeekForm } from "./generate-week-form";
+import { DecisionDialog } from "./decision-dialog";
 
 const currency = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
 const percent = new Intl.NumberFormat("pt-BR", {
@@ -37,6 +39,18 @@ type WeeklyReportRow = {
   meetingsDone: number;
   contributionsDone: number;
   trafficLightStatus: Semaforo;
+};
+
+type DecisionRow = {
+  id: string;
+  decision: string;
+  branchId: string | null;
+  branchName: string | null;
+  responsibleUserId: string | null;
+  responsibleName: string | null;
+  nextStep: string | null;
+  dueDate: string | null;
+  status: string;
 };
 
 type Props = {
@@ -223,6 +237,87 @@ export default async function GovernancaPage({ searchParams }: Props) {
     },
   ];
 
+  const canManage = canGenerate;
+
+  const decisionsRes = await supabase
+    .from("governance_decisions")
+    .select(
+      "id,week_start,branch_id,decision,responsible_user_id,next_step,due_date,status, branches(name), responsible:profiles!governance_decisions_responsible_user_id_fkey(name)",
+    )
+    .eq("week_start", week)
+    .order("created_at");
+
+  const branchesRes = await supabase.from("branches").select("id,name").order("name");
+  const peopleRes = await supabase.from("profiles").select("id,name").order("name");
+
+  const dialogBranches = branchesRes.error ? [] : (branchesRes.data ?? []);
+  const dialogPeople = peopleRes.error ? [] : (peopleRes.data ?? []);
+
+  const decisionRows: DecisionRow[] = decisionsRes.error
+    ? []
+    : (decisionsRes.data ?? []).map((r) => {
+        const b = r.branches as { name: string } | { name: string }[] | null;
+        const branchName = Array.isArray(b) ? (b[0]?.name ?? null) : (b?.name ?? null);
+        const resp = r.responsible as { name: string } | { name: string }[] | null;
+        const responsibleName = Array.isArray(resp) ? (resp[0]?.name ?? null) : (resp?.name ?? null);
+        return {
+          id: r.id,
+          decision: r.decision,
+          branchId: r.branch_id,
+          branchName,
+          responsibleUserId: r.responsible_user_id,
+          responsibleName,
+          nextStep: r.next_step,
+          dueDate: r.due_date,
+          status: r.status,
+        };
+      });
+
+  const decisionColumns: DataTableColumn<DecisionRow>[] = [
+    { key: "decision", header: "Decisão", render: (r) => r.decision },
+    { key: "branch", header: "Praça", render: (r) => r.branchName ?? "Consolidada" },
+    { key: "responsible", header: "Responsável", render: (r) => r.responsibleName ?? "—" },
+    { key: "nextStep", header: "Próximo passo", render: (r) => r.nextStep ?? "—" },
+    {
+      key: "dueDate",
+      header: "Prazo",
+      render: (r) => (r.dueDate ? formatDateBR(r.dueDate) : "—"),
+    },
+    {
+      key: "status",
+      header: "Status",
+      render: (r) => {
+        const tone = r.status === "done" ? "success" : r.status === "canceled" ? "warning" : "neutral";
+        const label = r.status === "done" ? "Concluída" : r.status === "canceled" ? "Cancelada" : "Aberta";
+        return <Chip tone={tone}>{label}</Chip>;
+      },
+    },
+  ];
+
+  if (canManage) {
+    decisionColumns.push({
+      key: "actions",
+      header: "",
+      render: (r) => (
+        <DecisionDialog
+          mode="edit"
+          weekStart={week}
+          branches={dialogBranches}
+          people={dialogPeople}
+          decision={{
+            id: r.id,
+            decision: r.decision,
+            branch_id: r.branchId,
+            responsible_user_id: r.responsibleUserId,
+            next_step: r.nextStep,
+            due_date: r.dueDate,
+            status: r.status,
+          }}
+        />
+      ),
+    });
+  }
+
   return (
     <div className="p-6 flex flex-col gap-4">
       <Panel
@@ -250,6 +345,25 @@ export default async function GovernancaPage({ searchParams }: Props) {
             Imprimir digest
           </a>
         </div>
+      </Panel>
+      <Panel
+        title="Decisões da semana"
+        actions={
+          canManage ? (
+            <DecisionDialog mode="create" weekStart={week} branches={dialogBranches} people={dialogPeople} />
+          ) : undefined
+        }
+      >
+        {decisionsRes.error ? (
+          <EmptyState title="Erro ao carregar dados" />
+        ) : (
+          <DataTable
+            columns={decisionColumns}
+            rows={decisionRows}
+            rowKey={(r) => r.id}
+            emptyMessage="Nenhuma decisão registrada"
+          />
+        )}
       </Panel>
     </div>
   );
