@@ -529,6 +529,70 @@ export type Database = {
           },
         ]
       }
+      governance_decisions: {
+        Row: {
+          branch_id: string | null
+          created_at: string
+          created_by: string | null
+          decision: string
+          due_date: string | null
+          id: string
+          next_step: string | null
+          responsible_user_id: string | null
+          status: string
+          updated_at: string
+          week_start: string
+        }
+        Insert: {
+          branch_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          decision: string
+          due_date?: string | null
+          id?: string
+          next_step?: string | null
+          responsible_user_id?: string | null
+          status?: string
+          updated_at?: string
+          week_start: string
+        }
+        Update: {
+          branch_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          decision?: string
+          due_date?: string | null
+          id?: string
+          next_step?: string | null
+          responsible_user_id?: string | null
+          status?: string
+          updated_at?: string
+          week_start?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "governance_decisions_branch_id_fkey"
+            columns: ["branch_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "governance_decisions_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "governance_decisions_responsible_user_id_fkey"
+            columns: ["responsible_user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       integration_runs: {
         Row: {
           created_at: string
@@ -1356,4 +1420,3 @@ export const Constants = {
     Enums: {},
   },
 } as const
-
