@@ -4,12 +4,15 @@ import { revalidatePath } from "next/cache";
 import { requireRole, getCurrentProfile } from "@/lib/auth/session";
 import { getDb } from "@/lib/db";
 import { generateWeeklyReports } from "@/lib/data/weekly-reports";
+import { sendWeeklyDigest } from "@/lib/data/weekly-digest";
 import { isoWeekRange } from "@/lib/formulas/weekly";
 import { createServerSupabase } from "@/lib/supabase/server";
+import { getEmailSender } from "@/lib/email/resend";
 import { createDecision, updateDecision } from "@/lib/data/governance-decisions";
 
 export type WeeklyActionState = { ok?: true; error?: string; generated?: number };
 export type DecisionActionState = { ok?: true; error?: string };
+export type SendDigestState = { ok?: true; error?: string; recipients?: number };
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -51,6 +54,43 @@ export async function generateWeeklyAction(
 
   revalidatePath("/governanca");
   return { ok: true, generated };
+}
+
+/**
+ * Envio do digest é caminho privilegiado (envia email para admin/diretoria):
+ * requireRole ANTES de qualquer leitura/envio.
+ */
+export async function sendDigestAction(
+  _prev: SendDigestState,
+  formData: FormData,
+): Promise<SendDigestState> {
+  let actorId: string;
+  try {
+    const profile = await requireRole(["admin", "direction"]);
+    actorId = profile.id;
+  } catch (err) {
+    if (err instanceof Error && err.message === "UNAUTHORIZED") {
+      return { error: "Sem permissão." };
+    }
+    throw err;
+  }
+
+  const weekStart = String(formData.get("weekStart") ?? "").trim();
+  if (!DATE_RE.test(weekStart)) return { error: "Semana inválida." };
+
+  const [y, m, d] = weekStart.split("-").map(Number);
+  const range = isoWeekRange(new Date(y, m - 1, d));
+  if (range.weekStart !== weekStart) return { error: "Semana inválida." };
+  const weekEnd = range.weekEnd;
+
+  const sender = getEmailSender();
+  if (!sender) return { error: "Email não configurado (defina RESEND_API_KEY e RESEND_FROM)." };
+
+  const supabase = await createServerSupabase();
+  const r = await sendWeeklyDigest({ supabase, sender, week: weekStart, weekEnd, actorId });
+
+  revalidatePath("/governanca");
+  return "error" in r ? { error: r.error } : { ok: true, recipients: r.recipients };
 }
 
 export async function createDecisionAction(

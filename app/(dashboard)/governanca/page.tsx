@@ -11,6 +11,7 @@ import { DataTable, type DataTableColumn } from "@/components/ui/data-table";
 import { SemaforoChip } from "@/components/ui/semaforo-chip";
 import { Chip } from "@/components/ui/chip";
 import { GenerateWeekForm } from "./generate-week-form";
+import { SendDigestForm } from "./send-digest-form";
 import { DecisionDialog } from "./decision-dialog";
 
 const currency = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
@@ -336,7 +337,7 @@ export default async function GovernancaPage({ searchParams }: Props) {
             emptyMessage="Nenhum one-pager nesta semana"
           />
         </div>
-        <div className="mt-3">
+        <div className="mt-3 flex items-center gap-4 flex-wrap">
           <a
             href={`/governanca/print?week=${week}`}
             target="_blank"
@@ -344,6 +345,7 @@ export default async function GovernancaPage({ searchParams }: Props) {
           >
             Imprimir digest
           </a>
+          <SendDigestForm week={week} canManage={canManage} />
         </div>
       </Panel>
       <Panel
