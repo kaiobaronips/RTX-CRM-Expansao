@@ -24,3 +24,18 @@ export type LeadSourceConnector = {
   label: string;
   parse: (input: string) => ParseResult;
 };
+
+export type HttpResponse = {
+  status: number;
+  ok: boolean;
+  json(): Promise<unknown>;
+  text(): Promise<string>;
+};
+export type HttpGet = (url: string) => Promise<HttpResponse>;
+
+export type RemoteLeadConnector = {
+  key: string; // vira integration_runs.source e leads.source (ex.: 'rdstation')
+  label: string;
+  isConfigured(): boolean;
+  fetchLeads(opts: { branchName: string; httpGet?: HttpGet }): Promise<ParseResult>;
+};
