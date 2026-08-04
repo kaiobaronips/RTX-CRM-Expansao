@@ -1,5 +1,6 @@
 import { defaultHttpGet } from "@/lib/integrations/http";
 import type { HttpGet, ParseIssue, ParseResult, RawLeadRecord, RemoteLeadConnector } from "@/lib/integrations/types";
+import { strOrNull } from "@/lib/integrations/connector-utils";
 
 const BASE = "https://crm.rdstation.com/api/v1/contacts";
 const LIMIT = 200;
@@ -14,11 +15,6 @@ function extractContacts(body: unknown): unknown[] {
   if (Array.isArray(body)) return body;
   const contacts = (body as { contacts?: unknown[] })?.contacts;
   return Array.isArray(contacts) ? contacts : [];
-}
-
-function strOrNull(v: unknown): string | null {
-  const s = typeof v === "string" ? v.trim() : v == null ? "" : String(v).trim();
-  return s === "" ? null : s;
 }
 
 async function fetchLeads({
