@@ -6,6 +6,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { DataTable, type DataTableColumn } from "@/components/ui/data-table";
 import { Chip } from "@/components/ui/chip";
 import { UploadForm } from "./upload-form";
+import { RdStationSyncForm } from "./rdstation-sync-form";
 
 const STATUS_CHIP: Record<string, { tone: "success" | "warning" | "danger"; label: string }> = {
   success: { tone: "success", label: "Sucesso" },
@@ -67,6 +68,9 @@ export default async function IntegracoesPage() {
     );
   }
 
+  const branchesRes = await supabase.from("branches").select("id,name").order("name");
+  const syncBranches = branchesRes.error ? [] : (branchesRes.data ?? []);
+
   const rows: RunRow[] = (data ?? []).map((r) => ({
     id: r.id,
     source: r.source,
@@ -106,6 +110,15 @@ export default async function IntegracoesPage() {
             </a>
           </p>
           <UploadForm />
+        </div>
+      </Panel>
+
+      <Panel title="RD Station CRM">
+        <div className="flex flex-col gap-3">
+          <p className="text-[14px] text-[var(--text-secondary)]">
+            Importe contatos do RD Station CRM para uma praça. Requer RDSTATION_CRM_TOKEN configurado.
+          </p>
+          <RdStationSyncForm branches={syncBranches} />
         </div>
       </Panel>
 

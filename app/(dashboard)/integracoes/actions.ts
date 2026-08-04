@@ -5,6 +5,9 @@ import { requireRole } from "@/lib/auth/session";
 import { getDb } from "@/lib/db";
 import { importLeads, type ImportResult } from "@/lib/data/import-leads";
 import { csvConnector } from "@/lib/integrations/csv-connector";
+import { createServerSupabase } from "@/lib/supabase/server";
+import { rdStationConnector } from "@/lib/integrations/rdstation-connector";
+import { syncRemoteConnector } from "@/lib/data/sync-connector";
 
 export type ImportActionState = { ok?: true; error?: string; result?: ImportResult };
 
@@ -47,5 +50,50 @@ export async function importLeadsAction(
   } catch (err) {
     console.error("importLeadsAction falhou:", err);
     return { error: "Falha ao importar." };
+  }
+}
+
+export type SyncActionState = { ok?: true; error?: string; result?: ImportResult };
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** Sync de CRM externo é caminho privilegiado: requireRole ANTES de getDb(). */
+export async function syncRdStationAction(
+  _prev: SyncActionState,
+  formData: FormData,
+): Promise<SyncActionState> {
+  let actorId: string;
+  try {
+    const profile = await requireRole(["admin", "direction"]);
+    actorId = profile.id;
+  } catch (err) {
+    if (err instanceof Error && err.message === "UNAUTHORIZED") return { error: "Sem permissão." };
+    throw err;
+  }
+
+  const branchId = String(formData.get("branchId") ?? "").trim();
+  if (!UUID_RE.test(branchId)) return { error: "Escolha uma praça de destino." };
+
+  const supabase = await createServerSupabase();
+  const { data: branch, error: branchErr } = await supabase
+    .from("branches").select("name").eq("id", branchId).single();
+  if (branchErr || !branch) return { error: "Escolha uma praça de destino." };
+
+  if (!rdStationConnector.isConfigured()) {
+    return { error: "Conector RD Station não configurado (defina RDSTATION_CRM_TOKEN)." };
+  }
+
+  try {
+    const result = await syncRemoteConnector({
+      connector: rdStationConnector,
+      branchName: branch.name,
+      db: getDb(),
+      actorId,
+    });
+    revalidatePath("/integracoes");
+    return { ok: true, result };
+  } catch (err) {
+    console.error("syncRdStationAction falhou:", err); // NUNCA logar o token
+    return { error: "Falha ao sincronizar com o RD Station." };
   }
 }
