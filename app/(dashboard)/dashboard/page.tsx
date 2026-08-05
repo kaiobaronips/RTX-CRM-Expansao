@@ -184,10 +184,14 @@ export default async function DashboardPage() {
     { value: String(kpis.activeAdvisors), label: "Assessores Ativos" },
   ];
 
-  // Evolução do AUM: últimos 12 meses terminando no mês corrente. AUM acumulado
-  // é uma aproximação M2 = soma corrida de todos os aportes com mês-chave <= mês
-  // da linha (ignora resgates; refinamento fica para M3).
-  const aumEvolution: { label: string; captation: number; cumulativeAum: number }[] = [];
+  // Evolução da Captação: últimos 12 meses terminando no mês corrente. A coluna
+  // acumulada é CAPTAÇÃO acumulada = soma corrida de todos os aportes com mês-chave
+  // <= mês da linha (ignora resgates e rentabilidade reinvestida). Isto NÃO é AUM:
+  // o AUM real (com rentabilidade reinvestida pelos cotistas, desde o M8) vive em
+  // /financial. Não renomear esta coluna para "AUM" de novo — os dois números não
+  // batem por definição.
+  const captationEvolution: { label: string; captation: number; cumulativeCaptation: number }[] =
+    [];
   if (contributions.length > 0) {
     const months: { key: string; date: Date }[] = [];
     for (let i = 11; i >= 0; i--) {
@@ -197,13 +201,13 @@ export default async function DashboardPage() {
     for (const { key, date } of months) {
       const captation = monthCaptation(contributions, date);
       // soma corrida: todo aporte com mês-chave <= mês da linha
-      const cumulativeAum = contributions
+      const cumulativeCaptation = contributions
         .filter((c) => c.contributionDate.slice(0, 7) <= key)
         .reduce((sum, c) => sum + c.amount, 0);
-      aumEvolution.push({ label: monthFmt.format(date), captation, cumulativeAum });
+      captationEvolution.push({ label: monthFmt.format(date), captation, cumulativeCaptation });
     }
   }
-  const maxCaptation = Math.max(0, ...aumEvolution.map((m) => m.captation));
+  const maxCaptation = Math.max(0, ...captationEvolution.map((m) => m.captation));
 
   // Captação por Praça (mês corrente)
   const branchNameById = new Map(branches.map((b) => [b.id, b.name]));
@@ -432,14 +436,14 @@ export default async function DashboardPage() {
       ) : null}
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 p-6">
-        <Panel title="Evolução do AUM">
+        <Panel title="Evolução da Captação">
           {financialError ? (
             <EmptyState title="Erro ao carregar dados" />
-          ) : aumEvolution.length === 0 ? (
+          ) : captationEvolution.length === 0 ? (
             <EmptyState title="Sem captação registrada" />
           ) : (
             <div className="flex flex-col gap-2">
-              {aumEvolution.map((m) => {
+              {captationEvolution.map((m) => {
                 const pct = maxCaptation > 0 ? (m.captation / maxCaptation) * 100 : 0;
                 return (
                   <div key={m.label} className="flex items-center gap-3 text-[12px]">
@@ -455,7 +459,7 @@ export default async function DashboardPage() {
                       {currency.format(m.captation)}
                     </span>
                     <span className="w-28 shrink-0 text-right text-[var(--text-secondary)]">
-                      {currency.format(m.cumulativeAum)}
+                      {currency.format(m.cumulativeCaptation)}
                     </span>
                   </div>
                 );
