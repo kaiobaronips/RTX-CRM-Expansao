@@ -38,7 +38,7 @@ describe("sumAmounts / totalCapitalCost", () => {
 
 describe("costOverAum", () => {
   it("razão do custo sobre o AUM", () => {
-    expect(costOverAum(158100, 13180000)).toBeCloseTo(0.012, 6);
+    expect(costOverAum(158100, 13180000)).toBeCloseTo(0.011995, 6);
   });
 
   it("AUM zero → null (não existe base para o percentual)", () => {
