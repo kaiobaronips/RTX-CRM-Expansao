@@ -641,6 +641,54 @@ export type Database = {
         }
         Relationships: []
       }
+      investor_returns: {
+        Row: {
+          amount: number
+          branch_id: string
+          competence: string
+          created_at: string
+          disposition: string
+          id: string
+          investor_id: string
+          updated_at: string
+        }
+        Insert: {
+          amount?: number
+          branch_id: string
+          competence: string
+          created_at?: string
+          disposition: string
+          id?: string
+          investor_id: string
+          updated_at?: string
+        }
+        Update: {
+          amount?: number
+          branch_id?: string
+          competence?: string
+          created_at?: string
+          disposition?: string
+          id?: string
+          investor_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "investor_returns_branch_id_fkey"
+            columns: ["branch_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "investor_returns_investor_id_fkey"
+            columns: ["investor_id"]
+            isOneToOne: false
+            referencedRelation: "investors"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       investors: {
         Row: {
           branch_id: string
@@ -1420,3 +1468,4 @@ export const Constants = {
     Enums: {},
   },
 } as const
+
