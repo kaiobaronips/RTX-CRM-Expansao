@@ -6,7 +6,7 @@ import { getDb } from "@/lib/db";
 import { importLeads, type ImportResult } from "@/lib/data/import-leads";
 import { csvConnector } from "@/lib/integrations/csv-connector";
 import { createServerSupabase } from "@/lib/supabase/server";
-import { rdStationConnector } from "@/lib/integrations/rdstation-connector";
+import { getRemoteConnector } from "@/lib/integrations/remote-registry";
 import { syncRemoteConnector } from "@/lib/data/sync-connector";
 
 export type ImportActionState = { ok?: true; error?: string; result?: ImportResult };
@@ -58,7 +58,7 @@ export type SyncActionState = { ok?: true; error?: string; result?: ImportResult
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** Sync de CRM externo é caminho privilegiado: requireRole ANTES de getDb(). */
-export async function syncRdStationAction(
+export async function syncConnectorAction(
   _prev: SyncActionState,
   formData: FormData,
 ): Promise<SyncActionState> {
@@ -71,6 +71,10 @@ export async function syncRdStationAction(
     throw err;
   }
 
+  const connectorKey = String(formData.get("connectorKey") ?? "").trim();
+  const connector = getRemoteConnector(connectorKey);
+  if (!connector) return { error: "Conector inválido." };
+
   const branchId = String(formData.get("branchId") ?? "").trim();
   if (!UUID_RE.test(branchId)) return { error: "Escolha uma praça de destino." };
 
@@ -79,21 +83,16 @@ export async function syncRdStationAction(
     .from("branches").select("name").eq("id", branchId).single();
   if (branchErr || !branch) return { error: "Escolha uma praça de destino." };
 
-  if (!rdStationConnector.isConfigured()) {
-    return { error: "Conector RD Station não configurado (defina RDSTATION_CRM_TOKEN)." };
+  if (!connector.isConfigured()) {
+    return { error: `Conector ${connector.label} não configurado.` };
   }
 
   try {
-    const result = await syncRemoteConnector({
-      connector: rdStationConnector,
-      branchName: branch.name,
-      db: getDb(),
-      actorId,
-    });
+    const result = await syncRemoteConnector({ connector, branchName: branch.name, db: getDb(), actorId });
     revalidatePath("/integracoes");
     return { ok: true, result };
   } catch (err) {
-    console.error("syncRdStationAction falhou:", err); // NUNCA logar o token
-    return { error: "Falha ao sincronizar com o RD Station." };
+    console.error("syncConnectorAction falhou:", err); // NUNCA logar o token
+    return { error: `Falha ao sincronizar com ${connector.label}.` };
   }
 }

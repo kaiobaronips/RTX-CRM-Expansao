@@ -3,7 +3,7 @@
 import { useActionState } from "react";
 import { useFormStatus } from "react-dom";
 import { Button } from "@/components/ui/button";
-import { syncRdStationAction, type SyncActionState } from "./actions";
+import { syncConnectorAction, type SyncActionState } from "./actions";
 
 const INITIAL_STATE: SyncActionState = {};
 const MAX_ERRORS_SHOWN = 10;
@@ -20,11 +20,20 @@ function SubmitButton() {
   );
 }
 
-export function RdStationSyncForm({ branches }: { branches: { id: string; name: string }[] }) {
-  const [state, formAction] = useActionState(syncRdStationAction, INITIAL_STATE);
+export function ConnectorSyncForm({
+  connectorKey,
+  label,
+  branches,
+}: {
+  connectorKey: string;
+  label: string;
+  branches: { id: string; name: string }[];
+}) {
+  const [state, formAction] = useActionState(syncConnectorAction, INITIAL_STATE);
 
   return (
     <form action={formAction} className="flex flex-col gap-3">
+      <input type="hidden" name="connectorKey" value={connectorKey} />
       <div className="flex items-center gap-3">
         <select name="branchId" className={SELECT_CLASS} required defaultValue="">
           <option value="">Praça de destino…</option>

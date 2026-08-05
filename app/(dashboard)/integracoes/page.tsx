@@ -6,7 +6,8 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { DataTable, type DataTableColumn } from "@/components/ui/data-table";
 import { Chip } from "@/components/ui/chip";
 import { UploadForm } from "./upload-form";
-import { RdStationSyncForm } from "./rdstation-sync-form";
+import { ConnectorSyncForm } from "./connector-sync-form";
+import { REMOTE_CONNECTORS } from "@/lib/integrations/remote-registry";
 
 const STATUS_CHIP: Record<string, { tone: "success" | "warning" | "danger"; label: string }> = {
   success: { tone: "success", label: "Sucesso" },
@@ -113,14 +114,16 @@ export default async function IntegracoesPage() {
         </div>
       </Panel>
 
-      <Panel title="RD Station CRM">
-        <div className="flex flex-col gap-3">
-          <p className="text-[14px] text-[var(--text-secondary)]">
-            Importe contatos do RD Station CRM para uma praça. Requer RDSTATION_CRM_TOKEN configurado.
-          </p>
-          <RdStationSyncForm branches={syncBranches} />
-        </div>
-      </Panel>
+      {REMOTE_CONNECTORS.map((c) => (
+        <Panel key={c.key} title={c.label}>
+          <div className="flex flex-col gap-3">
+            <p className="text-[14px] text-[var(--text-secondary)]">
+              Importe contatos de {c.label} para uma praça. Requer o token do conector configurado.
+            </p>
+            <ConnectorSyncForm connectorKey={c.key} label={c.label} branches={syncBranches} />
+          </div>
+        </Panel>
+      ))}
 
       <Panel title="Histórico de sincronizações">
         <DataTable
