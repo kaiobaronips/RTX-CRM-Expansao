@@ -6,6 +6,7 @@ export const NAV_ITEMS: NavItem[] = [
   { label: "CRM", href: "/crm", enabled: true }, // M2
   { label: "Pipeline", href: "/pipeline", enabled: true },
   { label: "Comissões", href: "/comissoes", enabled: true },
+  { label: "Financeiro", href: "/financial", enabled: true },
   { label: "Metas", href: "/metas", enabled: true },
   { label: "Leads", href: "/leads", enabled: true },
   { label: "Executivos", href: "/executives", enabled: true },
