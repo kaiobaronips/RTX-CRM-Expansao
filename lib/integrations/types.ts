@@ -31,7 +31,7 @@ export type HttpResponse = {
   json(): Promise<unknown>;
   text(): Promise<string>;
 };
-export type HttpGet = (url: string) => Promise<HttpResponse>;
+export type HttpGet = (url: string, headers?: Record<string, string>) => Promise<HttpResponse>;
 
 export type RemoteLeadConnector = {
   key: string; // vira integration_runs.source e leads.source (ex.: 'rdstation')

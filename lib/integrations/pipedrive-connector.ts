@@ -28,8 +28,10 @@ async function fetchLeads({
   let start = 0;
 
   for (let pageCount = 0; pageCount < MAX_PAGES; pageCount++) {
-    const url = `${BASE}?api_token=${encodeURIComponent(token)}&start=${start}&limit=${LIMIT}`;
-    const res = await httpGet(url);
+    // Token vai no header `x-api-token` (não na query string) — mantém a credencial
+    // fora de access logs / Referer / mensagens de erro que ecoam a URL.
+    const url = `${BASE}?start=${start}&limit=${LIMIT}`;
+    const res = await httpGet(url, { "x-api-token": token, Accept: "application/json" });
     if (!res.ok) {
       issues.push({ row: -1, message: `Pipedrive retornou HTTP ${res.status}` });
       break;
