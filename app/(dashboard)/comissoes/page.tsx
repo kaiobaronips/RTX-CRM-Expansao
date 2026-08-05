@@ -8,6 +8,7 @@ import { Chip } from "@/components/ui/chip";
 import { DataTable, type DataTableColumn } from "@/components/ui/data-table";
 import { GenerateButton } from "./generate-button";
 import { PayButton } from "./pay-button";
+import { currentMonthKey, lastTwelveMonths, MONTH_KEY_RE } from "@/lib/formulas/months";
 
 const currency = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
 const percent = new Intl.NumberFormat("pt-BR", {
@@ -36,41 +37,13 @@ type CommissionRow = {
   status: string;
 };
 
-/** Mês corrente no formato `YYYY-MM`, derivado via constructor numérico do Date (nunca de string). */
-function currentMonthKey(): string {
-  const now = new Date();
-  const yyyy = now.getFullYear();
-  const mm = String(now.getMonth() + 1).padStart(2, "0");
-  return `${yyyy}-${mm}`;
-}
-
-/** Últimos 12 meses (incluindo o corrente), mais recente primeiro. Datas construídas
- * via constructor numérico do Date (year, monthIndex) — nunca `new Date(string)`. */
-function lastTwelveMonths(): { value: string; label: string }[] {
-  const now = new Date();
-  const baseYear = now.getFullYear();
-  const baseMonthIndex = now.getMonth(); // 0-based
-  const formatter = new Intl.DateTimeFormat("pt-BR", { month: "long", year: "numeric" });
-
-  const months: { value: string; label: string }[] = [];
-  for (let i = 0; i < 12; i++) {
-    const d = new Date(baseYear, baseMonthIndex - i, 1);
-    const yyyy = d.getFullYear();
-    const mm = String(d.getMonth() + 1).padStart(2, "0");
-    months.push({ value: `${yyyy}-${mm}`, label: formatter.format(d) });
-  }
-  return months;
-}
-
-const MES_RE = /^\d{4}-\d{2}$/;
-
 type Props = {
   searchParams: Promise<{ mes?: string }>;
 };
 
 export default async function ComissoesPage({ searchParams }: Props) {
   const sp = await searchParams;
-  const mes = sp.mes && MES_RE.test(sp.mes) ? sp.mes : currentMonthKey();
+  const mes = sp.mes && MONTH_KEY_RE.test(sp.mes) ? sp.mes : currentMonthKey();
   const periodStart = `${mes}-01`;
 
   const profile = await getCurrentProfile();
