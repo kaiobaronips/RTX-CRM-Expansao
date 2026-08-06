@@ -1,307 +1,164 @@
-# RTX CRM Expansão — Design System
+# RTX CRM Expansão — Design System (Carbon)
 
-**Fonte de verdade visual do projeto.** Descreve o sistema **como ele está implementado**, não uma intenção de design. Cada valor aqui foi extraído do código em `src/styles/tokens.css` e `components/`, e pode ser verificado lá.
+**Fonte de verdade visual do projeto.** Descreve o sistema **como ele está implementado** após o marco M10 (2026-08-06), que adotou a linguagem visual do projeto **Soren-Consorcio-dashboard** (camada `.enterprise-shell`, base **IBM Carbon**).
 
-Substitui e consolida três documentos que se contradiziam:
+Valores extraídos de `src/styles/tokens.css` e `components/`, verificados contra o CSS servido em produção.
 
 | Documento | Situação |
 |---|---|
-| `docs/design-system.md` (Close CRM SaaS UI) | **Revogado.** Arquivado em `_archive/design-system-close-crm.md`. Descrevia botões pill, cantos arredondados e sombras — todos abandonados no checkpoint de 03/07/2026. |
-| `docs/design/ui-direcao-visual.md` | **Vigente como registro histórico** do checkpoint aprovado. Suas decisões estão absorvidas aqui. |
-| `src/styles/tokens.css` | **Fonte técnica.** Este documento descreve o que aquele arquivo define. |
+| `_archive/design-system-flat-pre-m10.md` | Visual anterior (flat Salesforce/NetSuite, Inter, radius 0). **Revogado no M10.** |
+| `_archive/design-system-close-crm.md` | Close CRM. Revogado antes disso. |
+| `docs/specs/2026-08-06-m10-redesign-carbon.md` | Spec da adoção, com o mapeamento antes→depois. |
 
-Stack: Next.js 16 (App Router) + React 19 + TypeScript + Tailwind CSS 4 + Radix UI.
+Stack: Next.js 16 (App Router) + React 19 + TypeScript + Tailwind CSS 4 + Radix UI + `lucide-react`.
 
 ---
 
 ## 1. Princípio visual
 
-Sistema corporativo **robusto e denso**, na linhagem Salesforce / Oracle NetSuite. É uma ferramenta de trabalho para a diretoria de uma holding financeira, não um produto de consumo.
+SaaS B2B enterprise, **denso, técnico e operacional**. Header e sidebar pretos, conteúdo em cinza claro, superfícies brancas. Ferramenta de gestão — não peça de marketing.
 
-O requisito de percepção é explícito e inegociável: **não pode parecer "feito por IA"**. Isso significa, na prática, ausência de todos os sinais que hoje denunciam interface gerada — gradientes, glassmorphism, sombras decorativas, cantos amigáveis, emojis, badges coloridos espalhados, ilustrações genéricas, muito respiro vertical.
+Sem hero, glassmorphism, sombra pesada, gradiente decorativo ou canto muito arredondado. Radius é **2px**, e existe só para tirar a aspereza da borda — não para "amaciar" a interface.
 
-A separação entre elementos é feita **exclusivamente por borda hairline de 1px e por divisórias**. Nunca por elevação.
+**Números usam `tabular-nums` na aplicação inteira.** É marca do Carbon e o motivo de colunas de dinheiro alinharem verticalmente sem esforço.
 
-Muita informação em tela, hierarquia por peso tipográfico e por contraste de superfície — não por tamanho e cor.
+## 2. Cor
 
-## 2. As duas travas invioláveis
+Componentes consomem **somente variáveis semânticas**. Hex literal é proibido fora de `tokens.css` (onde os tokens nascem) e do HTML de e-mail (clientes de e-mail não suportam custom properties).
 
-```css
---radius: 0px;
---shadow: none;
-```
+### Paleta Carbon — tema `light` (padrão)
 
-E, no `@layer base` do `tokens.css`, a trava global:
-
-```css
-* { border-radius: 0 !important; box-shadow: none !important; }
-```
-
-**Leia isto antes de tentar qualquer mudança de arredondamento ou elevação:** esse seletor universal com `!important` anula silenciosamente qualquer `border-radius` ou `box-shadow` declarado em qualquer componente, biblioteca ou inline style. Não gera erro, não gera aviso — o estilo simplesmente não aparece.
-
-É intencional: garante que nenhum componente de terceiros (Radix, um snippet copiado, um componente novo escrito às pressas) reintroduza o visual arredondado por descuido. Se algum dia a direção visual mudar, **essa linha é o primeiro lugar a mexer** — antes dela, nenhuma outra alteração de radius/sombra terá efeito.
-
-## 3. Cor
-
-### 3.1 Regra de consumo
-
-Componentes consomem **somente variáveis semânticas**: `var(--bg-app)`, `var(--bg-surface)`, `var(--text)`, `var(--border)`, `var(--accent)` e afins.
-
-**Hex literal é proibido no código de UI.** A única exceção documentada é o HTML de e-mail (`lib/email/weekly-digest-html.ts`), porque clientes de e-mail não suportam custom properties.
-
-O motivo não é estético: os três temas trocam de valor por `[data-theme]`, então um hex literal fica preso a um tema e quebra nos outros dois.
-
-### 3.2 Paleta bruta
-
-| Token | Valor | Papel |
+| Papel | Token | Valor |
 |---|---|---|
-| `--eerie` | `#1b1b1b` | Preto institucional. Substituiu o `#191919` do Close CRM. |
-| `--accent-blue` | `#3780b7` | Acento único do sistema. |
+| Fundo da aplicação | `--bg-app` | `#f4f4f4` |
+| Superfície | `--bg-surface` | `#ffffff` |
+| Superfície sutil (header de card, footer de modal, toolbar) | `--bg-surface-subtle` | `#f8f8f8` |
+| Borda | `--border` | `#e0e0e0` |
+| Borda forte (inputs, controles) | `--border-strong` | `#c6c6c6` |
+| Texto | `--text` | `#161616` |
+| Texto secundário | `--text-secondary` | `#525252` |
+| Texto suave | `--text-muted` | `#6f6f6f` |
+| Ação / foco / seleção | `--accent` | `#0f62fe` |
+| Hover da ação | `--accent-hover` | `#0353e9` |
+| Texto sobre seleção | `--accent-text` | `#0043ce` |
+| Seleção suave | `--accent-soft` | `#edf5ff` |
+| Desabilitado | `--disabled` | `#8d8d8d` |
 
-### 3.3 Os três temas
+### Shell (invariante nos 3 temas)
 
-O tema vive em `[data-theme]` no `<html>`, persistido por cookie (SSR sem flash). Trocável pelo menu da conta na sidebar.
+Header e sidebar são **sempre escuros**, independente do tema — por isso têm tokens próprios, que não mudam entre temas:
 
-| Variável | `light` (padrão) | `inverted` | `dark` |
-|---|---|---|---|
-| `--bg-app` | `#f7f7f7` | `#1b1b1b` | `#1b1b1b` |
-| `--bg-surface` | `#ffffff` | `#212121` | `#212121` |
-| `--bg-surface-raised` | `#ffffff` | `#242424` | `#242424` |
-| `--bg-control` | `#f1f1f1` | `#2a2a2a` | `#2a2a2a` |
-| `--bg-sidebar` | `#1b1b1b` | `#ffffff` | `#1b1b1b` |
-| `--bg-sidebar-top` | `#000000` | `#f1f1f1` | `#000000` |
-| `--bg-sidebar-active` | `#2e2e2e` | `#e8e8e8` | `#2e2e2e` |
-| `--text` | `#2e2e2e` | `#ececec` | `#ececec` |
-| `--text-secondary` | `#5e5e5e` | `#b0b0b0` | `#b0b0b0` |
-| `--text-muted` | `#8a8a8a` | `#8a8a8a` | `#8a8a8a` |
-| `--text-inverse` | `#ffffff` | `#1b1b1b` | `#1b1b1b` |
-| `--text-sidebar` | `#c6c6c6` | `#4a4a4a` | `#c6c6c6` |
-| `--text-sidebar-muted` | `#919191` | `#767676` | `#919191` |
-| `--text-sidebar-active` | `#ffffff` | `#1b1b1b` | `#ffffff` |
-| `--border` | `#e2e2e2` | `#333333` | `#333333` |
-| `--border-strong` | `#cfcfcf` | `#454545` | `#454545` |
-| `--border-sidebar` | `#3a3a3a` | `#e2e2e2` | `#3a3a3a` |
-| `--accent` | `#3780b7` | `#5f9fd0` | `#5f9fd0` |
-| `--accent-hover` | `#2f6f9f` | `#7db4dd` | `#7db4dd` |
-| `--danger` | `#b3261e` | `#e5484d` | `#e5484d` |
-| `--success` | `#1e7d32` | `#46a758` | `#46a758` |
-| `--warning` | `#b58900` | `#d4b106` | `#d4b106` |
+`--bg-shell: #161616` · `--bg-shell-hover: #262626` · `--border-shell: #393939` · `--text-shell: #f4f4f4` · `--text-shell-muted: #c6c6c6` · `--text-shell-faint: #a8a8a8` · `--focus-shell: #78a9ff` · `--border-shell-strong: #525252` · `--text-separator: #8d8d8d`
 
-O acento clareia nos temas escuros (`#3780b7` → `#5f9fd0`) porque o azul original não atinge contraste suficiente sobre `#212121`.
+Usar um token de tema (ex.: `--bg-sidebar-active`) dentro do header quebraria no tema invertido. Este é o motivo da separação.
 
-### 3.4 Disciplina de cor
+### Status
 
-O sistema é **monocromático com um acento**. Cor tem função, nunca decoração.
-
-- `--accent`: valores de métrica, links de entidade, estado ativo, foco.
-- `--success` / `--warning` / `--danger`: **exclusivamente semáforo e status funcional**. Verde não significa "bonito", significa "no ritmo".
-- Nenhuma outra cor entra no sistema sem passar por token.
-
-**Badge colorido só existe dentro de `Chip` ou `SemaforoChip`.** Fora deles, nada colorido — essa regra é o que impede o dashboard de virar um mosaico.
-
-## 4. Tipografia
-
-Família única: **Inter** (`--font-sans`, com fallback de sistema).
-
-| Token | Valor | Uso |
+| Estado | Fundo | Texto |
 |---|---|---|
-| `--text-xs` | 10px | "Em breve" na navegação |
-| `--text-sm` | 12px | Labels uppercase, metadados, hints |
-| `--text-md` | 14px | **Padrão de toda a UI** |
-| `--text-lg` | 16px | Título de painel |
-| `--text-xl` | 20px | Raro |
-| `--text-2xl` | 24px | Número de KPI, título de página |
+| `success` | `#defbe6` | `#198038` |
+| `warning` | `#fff1c2` | `#8a5d00` |
+| `danger` | `#fff1f1` | `#da1e28` |
+| `neutral` | `#e0e0e0` | `#525252` |
 
-Pesos: `400` regular · `500` medium · `600` semibold · `700` bold.
+### Os três temas
 
-Letter-spacing: `--tracking-md: 0.28px` e `--tracking-lg: 0.48px`, aplicados **apenas em labels uppercase**.
+`light` (padrão, valores Carbon literais do Soren) · `inverted` (conteúdo escuro, sidebar clara) · `dark` (tudo escuro). Vivem em `[data-theme]` no `<html>`, persistidos por cookie, trocáveis pelo menu da conta no header.
 
-**Padrão de label:** 12px, `font-semibold`, `uppercase`, `tracking-[0.28px]`, cor `--text-secondary`. Aparece em `Field`, `StatRow`, cabeçalho de `DataTable` e seletores de filtro. É a assinatura tipográfica do sistema — reutilize em vez de inventar variação.
+Nos temas escuros o acento clareia para `#78a9ff` — `#0f62fe` não atinge contraste sobre `#161616`.
 
-A escala é curta de propósito. Hierarquia se faz com **peso e cor**, não com mais tamanhos.
+## 3. Tipografia
 
-## 5. Espaçamento e medidas
+**IBM Plex Sans** (`--font-ibm-plex-sans` via `next/font/google`, pesos 400/500/600), fallback Inter.
 
-```
---space-1: 4px   --space-2: 8px   --space-3: 12px  --space-4: 16px
---space-5: 20px  --space-6: 24px  --space-8: 32px  --space-10: 40px  --space-12: 48px
-```
-
-| Medida | Token | Valor |
+| Uso | Tamanho | Peso |
 |---|---|---|
-| Sidebar expandida | `--layout-sidebar-expanded` | 256px |
-| Sidebar colapsada | `--layout-sidebar-collapsed` | 68px |
-| Topbar | `--layout-topbar-height` | 58px |
-| Page header | `--layout-page-header-height` | 88px |
-| Linha de filtros | `--layout-filter-height` | 32px |
-| Linha de tabela | `--layout-table-row-height` | 34px |
-| Altura de controle | `--size-control-height` | 32px |
-| Altura de input | `--size-input-height` | 36px |
-| Ícone pequeno / médio | `--size-icon-sm` / `--size-icon-md` | 16px / 20px |
-| Avatar | `--size-avatar` | 34px |
+| Título de página | **32px** | **400** (line-height 40px) |
+| Título de modal | 18px | 400 |
+| Título de card | 16px | 500 |
+| Valor de métrica | **32px** | 400 (line-height 38px) |
+| Corpo, tabela, botão | **13px** | 400 |
+| Navegação, descrição de página | 14px | 400 |
+| Label de formulário, route bar, badge | 12px | 500 |
 
-**Densidade é requisito, não preferência.** Linha de tabela de 34px e controle de 32px existem para caber muita informação sem rolagem. Não aumente "para respirar" — respiro aqui lê como produto de consumo, que é exatamente o que o sistema não pode parecer.
+Título de página é **grande e leve** — 32px com peso 400. É o oposto da convenção "título = negrito"; no Carbon a hierarquia vem do tamanho, não do peso. Labels **não são caixa-alta**.
 
-## 6. Shell da aplicação
+## 4. Shell
 
 ```
-┌──────────┬──────────────────────────────────────────┐
-│ conta    │ topbar — busca global (58px)             │
-│ (57px)   ├──────────────────────────────────────────┤
-├──────────┤                                          │
-│          │  main                                    │
-│ nav      │  bg-app + dot-grid                       │
-│ 256px    │                                          │
-│          │  (páginas: flex-col gap-4)               │
-├──────────┤                                          │
-│ Sair     │                                          │
-└──────────┴──────────────────────────────────────────┘
+┌────────────────────────────────────────────────────────┐
+│ header 52px  #161616 — marca · produto · busca · conta │  fixed, z-40
+├────┬───────────────────────────────────────────────────┤
+│ 50 │ route bar 28px — "Seção | Página"                 │
+│ px ├───────────────────────────────────────────────────┤
+│ ↕  │  conteúdo — padding 24px, scroll interno          │
+│240 │  height: calc(100dvh - 80px)                      │
+└────┴───────────────────────────────────────────────────┘
 ```
 
-Implementado em `app/(dashboard)/layout.tsx`: `flex min-h-screen`, sidebar `sticky top-0 h-screen`, conteúdo `flex-1 min-w-0`.
+**Header** (`components/dashboard/global-header.tsx`): 52px, `--bg-shell`, borda inferior `--border-shell`, `print:hidden`. Marca 36×36, rótulo do produto 13px, busca global de 32px com borda `--border-shell-strong` e foco `--focus-shell`, menu da conta à direita (troca de tema e logout).
 
-**Sidebar** (`components/dashboard/sidebar.tsx`)
-- 256px fixos, fundo `--bg-sidebar`, `print:hidden`.
-- Bloco de conta: 57px, fundo `--bg-sidebar-top`, abre menu com troca de tema.
-- Itens: 34px de altura, `px-4`, 14px medium, sem ícone.
-- Ativo: fundo `--bg-sidebar-active` + texto `--text-sidebar-active`. Casa também as subrotas (`pathname.startsWith(href + "/")`).
-- Item desabilitado: `--text-sidebar-muted`, `cursor-not-allowed`, sufixo "Em breve" em 10px uppercase.
-- Rodapé: "Sair" acima de borda `--border-sidebar`.
-- **Filtro por papel:** `navItemsForRole(role)` esconde itens marcados com `roles`. É conveniência de navegação — o guard da página e a RLS continuam sendo a barreira real de acesso.
+**Sidebar** (`components/dashboard/sidebar.tsx`): fixa em `top: 52px`, **50px** recolhida / **240px** expandida, `useState` local, transição de 150ms. Item: 44px, gap 14px, ícone Lucide 20px, 14px. Ativo: fundo `--bg-sidebar-active`, texto `--text-sidebar-active` e **barra esquerda de 3px em `--accent`**. Recolhida: ícones centralizados, rótulos ocultos, `title` para não virar ícone mudo. Expandida **sobrepõe** o conteúdo (é `fixed z-30`).
 
-**Topbar** (`components/dashboard/topbar.tsx`)
-- 58px, fundo `--bg-surface`, borda inferior `--border`, `print:hidden`.
-- Busca global de 42px, `max-w-[420px]`, fundo `--bg-control` (hoje desabilitada).
+Filtro por papel via `navItemsForRole(role)` — Financeiro e Integrações não aparecem para executivo. É conveniência; o guard da página e a RLS continuam sendo a barreira real.
 
-**Dot-grid**
-```css
-.bg-dot-grid {
-  background-image: radial-gradient(circle, var(--dot-grid-color) 1px, transparent 1px);
-  background-size: 24px 24px;
-}
-```
-Aplicado **só no `<main>`**. Nunca sobre card, painel ou tabela. Opacidade deliberadamente no limite da percepção (8% no claro, 7% no escuro): dá textura de canvas sem virar padrão decorativo.
+**Route bar** (`components/dashboard/route-bar.tsx`): 28px, branca, 12px; segmentos derivados do `pathname` por mapa explícito, separados por `|`; primeiro segmento em `--text` peso 600.
 
-## 7. Componentes
+## 5. Componentes
 
-Oito primitivos em `components/ui/`. **Antes de escrever um componente novo, verifique se um destes resolve** — a consistência do sistema vem de reusá-los, não de variá-los.
+Nove primitivos em `components/ui/`. **Reuse antes de criar o décimo** — foi a estabilidade das assinaturas que permitiu reestilizar 20 telas sem reescrevê-las.
 
-### `Panel`
-Contêiner padrão de seção. Fundo `--bg-surface`, borda `--border`. Cabeçalho opcional de 48px (`h-12`) com título 16px semibold e slot `actions` à direita, separado por borda inferior. Corpo com `p-5`.
+| Componente | Especificação |
+|---|---|
+| `Button` | 40px, radius 2px, padding `0 16px`, 13px/400. `primary` fundo `--accent`; `secondary` borda `--border-strong` sobre branco; `ghost`; `danger` contorno `--danger`. `size="sm"` é o compacto de 20px. |
+| `Panel` | Borda `--border`, radius 2px. Header 57px com fundo `--bg-surface-subtle` e título 16px/500. Corpo `p-4`. |
+| `StatRow` | Grade de métricas: borda superior+esquerda no contêiner, cada célula com borda direita+inferior. Label 12px; valor **32px/400** com `tabular-nums`. Célula `accent` ganha borda superior de 3px `--accent`, fundo `--accent-soft` e valor `--accent-text`. |
+| `DataTable<T>` | 13px. `th` 40px fundo `--bg-app`, 12px/500. `td` **48px**. **Borda só horizontal.** Hover `--bg-surface-subtle`. Renderiza `EmptyState` sozinha quando vazia — passe `emptyMessage`. |
+| `Chip` | Badge Carbon: radius 12px, fundo sólido suave + **ponto de 6px** (`::before`), 12px, sem caixa-alta. Único lugar com cor de status. |
+| `SemaforoChip` | Semântica sobre o `Chip`: verde "No ritmo", amarelo "Atenção", vermelho "Crítico". |
+| `Field`/`Input`/`Textarea` | Input 40px, radius 0, borda `--border-strong`, 13px; foco borda `--accent` + `outline 2px` offset `-1px`. Label 12px/500 sem caixa-alta. |
+| `Select` | Nativo com aparência Carbon, 40px. Substituiu o `SELECT_CLASS` que estava duplicado nas páginas. |
+| `PageHeader` | **Obrigatório em toda página.** `min-height 84px`, borda inferior; eyebrow 12px opcional, título 32px/400, descrição 14px (max 680px), ações à direita. |
+| `EmptyState` | Título 13px secundário, descrição 12px suave. Também é o estado de erro — leitura que falha vira `EmptyState`, nunca tela quebrada. |
 
-### `StatRow`
-Faixa horizontal de números grandes divididos por linhas verticais (`divide-x`). Cada item: valor 24px bold (`--accent` quando `accent: true`, senão `--text`), label 14px semibold, sublabel opcional 12px uppercase. `min-w-[140px]` por item e scroll horizontal no contêiner.
+**Diálogos** (Radix): contêiner sem padding, radius 2px, borda `--border-strong`. Header `px-5 py-4` com borda inferior e título 18px/400. Corpo `px-5 py-5` com scroll interno quando longo. **Footer `--bg-surface-subtle`, `px-5 py-3`, ações à direita**, Cancelar antes de confirmar. Largura acompanha o conteúdo (420–760px), sempre `max-w-[95vw]`. `Dialog.Title` e `Dialog.Description` obrigatórios; fechar-no-sucesso é ajustado durante o render, sem `useEffect`.
 
-É o componente de KPI do sistema — **não crie "cards de métrica"**; a linguagem é a faixa dividida.
+## 6. Gráficos
 
-### `DataTable<T>`
-Tabela densa genérica. Cabeçalho 34px com fundo `--bg-app` e texto 12px semibold uppercase; linhas 34px com borda inferior `--border`; células 14px. Colunas declaram `align: "left" | "right"` (dinheiro e número sempre à direita) e um `render` opcional que devolve `ReactNode` — é assim que ações e chips entram na tabela.
+Sem biblioteca de gráfico. SVG inline (ver `app/(dashboard)/financial/aum-chart.tsx`): `viewBox` fixo em contêiner `overflow-x-auto`, cor por `var(--...)` no atributo de apresentação, `role="img"` + `aria-label` com o valor, guardas para série vazia e máximo zero.
 
-**Já renderiza `EmptyState` sozinha** quando `rows` está vazio; passe `emptyMessage`. Não envolva a tabela num condicional de vazio.
+## 7. Formatação
 
-### `Chip`
-Único lugar onde badge colorido é permitido. Altura 22px, borda 1px, fundo transparente, texto 12px semibold uppercase com tracking. Tons: `neutral`, `accent`, `success`, `warning`, `danger` — todos só borda + texto, nunca preenchimento sólido.
+Interface em pt-BR; banco em inglês/snake_case. `Intl.NumberFormat("pt-BR")` para moeda e percentual. Ausência exibe `—`.
 
-### `SemaforoChip`
-Aplica a semântica de negócio sobre o `Chip`: `green → "No ritmo"`, `yellow → "Atenção"`, `red → "Crítico"`. Use este, nunca um `Chip` cru, para semáforo — assim o rótulo não diverge entre telas.
+Datas nunca passam por `new Date(stringDeData)` — use `formatDateBR` (`lib/format.ts`) ou o constructor numérico. Entrada numérica passa por `parseNumberBR` (`lib/format-number.ts`), que aceita `1.234,56` e `5000.50`.
 
-### `Button`
-Retangular, sem pill. `sm` = 28px (`h-7`, 12px) · `md` = 32px (`h-8`, 14px). Variantes: `primary` (fundo `--accent`), `secondary` (padrão — fundo `--bg-surface`, borda `--border-strong`), `ghost`, `danger` (texto e borda `--danger`, fundo transparente). Foco visível por `outline` de 2px em `--accent`.
+## 8. Impressão
 
-### `Field` / `Input` / `Textarea`
-`Field` provê o label uppercase e o hint. `Input` tem 36px (`h-9`), borda `--border-strong`, fundo `--bg-surface`. `Textarea` tem `min-h-[80px]` e a mesma linguagem.
+`/reports/print` e `/governanca/print` reusam as telas com header e sidebar em `print:hidden`. As views de impressão têm tipografia própria, deliberadamente fora do padrão de tela.
 
-### `EmptyState`
-Título 14px medium em `--text-secondary` e descrição opcional 12px em `--text-muted`, centralizados com `py-10`. **É também o estado de erro do sistema** — leitura que falha renderiza `EmptyState`, nunca tela quebrada.
+## 9. Acessibilidade
 
-### Diálogos
-Radix Dialog. Overlay `bg-black/50`; conteúdo centrado (`fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2`), fundo `--bg-surface`, borda `--border-strong`, `p-6`.
+Foco sempre visível (`outline 2px` em `--accent`, ou `--focus-shell` sobre o shell escuro). Ícones da sidebar recolhida têm `title`. Tabela usa `<th scope="col">`. Gráfico tem `role="img"` + `aria-label`. Diálogo Radix exige `Title` e `Description`.
 
-Largura acompanha o conteúdo, sempre com `max-w-[95vw]`: **420–480px** para confirmação e formulário curto, **560px** para formulário padrão, **720–760px** para formulário largo ou lote. Formulário longo acrescenta `max-h-[85vh] overflow-y-auto`.
+## 10. Faça / Não faça
 
-Título 16px semibold; `Dialog.Description` obrigatório (`sr-only` quando não houver texto visível). Fecha no sucesso da action ajustando estado durante o render, sem `useEffect`.
+**Faça:** consuma variáveis semânticas · use os nove primitivos · dê `PageHeader` a toda página · mantenha a densidade Carbon (tabela 48px, botão 40px) · alinhe número à direita · trate `.error` como `EmptyState` · use os tokens `--*-shell` dentro do header/sidebar.
 
-### Select
-Não há primitivo. Use `<select>` nativo com a classe compartilhada:
-```
-h-8 px-3 bg-[var(--bg-surface)] border border-[var(--border-strong)] text-[14px]
-focus:outline-none focus-visible:outline-2 focus-visible:outline-[var(--accent)]
-focus-visible:-outline-offset-1
-```
+**Não faça:** hex literal em componente · radius acima de 2px · sombra, gradiente, emoji · badge colorido fora de `Chip`/`SemaforoChip` · label em caixa-alta · título de página em negrito (é 32px/400) · dependência nova de UI ou gráfico · `<Button>` dentro de `<Link>`.
 
-### Links
-Texto acentuado: `text-[var(--accent)] hover:underline`. **Nunca `<Button>` dentro de `<Link>`** — é HTML inválido (botão dentro de âncora).
+## 11. Processo
 
-## 8. Gráficos
+Antes de construir **qualquer layout ou tela nova**, pare e alinhe com o Kaio — ele fornece instruções e modelos de referência. Portão obrigatório. Lógica, dados e arquitetura seguem com autonomia.
 
-Sem biblioteca de gráfico. `package.json` não tem nenhuma, e não deve ganhar.
-
-Gráficos são **SVG inline** (referência: `app/(dashboard)/financial/aum-chart.tsx`):
-- `viewBox` fixo + classe responsiva (`w-full h-[220px] min-w-[560px]`) dentro de contêiner com `overflow-x-auto`.
-- Cor por `var(--...)` direto no atributo de apresentação (`fill="var(--accent)"`) — funciona porque o SVG é inline no HTML.
-- Barras retas, linha de base em `--border-strong`, rótulos 11px em `--text-secondary`.
-- `role="img"` + `aria-label` descrevendo a série **com o valor**, já que o desenho é inacessível a leitor de tela.
-- Guardas obrigatórias para série vazia e para máximo zero (divisão por zero).
-
-## 9. Idioma e formatação
-
-Interface **inteiramente em pt-BR**; banco em inglês/snake_case.
-
-```ts
-new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" })
-new Intl.NumberFormat("pt-BR", { style: "percent", minimumFractionDigits: 2, maximumFractionDigits: 2 })
-```
-
-Valor ausente exibe `—` (travessão), nunca "N/A", "null" ou vazio.
-
-Datas nunca passam por `new Date(stringDeData)` — o parse ISO assume UTC e desloca o dia. Use `formatDateBR` (`lib/format.ts`), que fatia a string, ou o constructor numérico.
-
-Entrada numérica digitada passa por `parseNumberBR` (`lib/format-number.ts`), que aceita `1.234,56` e também `5000.50`.
-
-## 10. Impressão
-
-Views de impressão (`/reports/print`, `/governanca/print`) reusam as telas com o shell escondido: sidebar e topbar carregam `print:hidden`. Não existe folha de estilo de impressão separada.
-
-## 11. Acessibilidade
-
-- Foco sempre visível: `focus-visible:outline-2 outline-[var(--accent)] -outline-offset-1`. Não remova sem substituir.
-- Contraste é o motivo de `--accent` clarear nos temas escuros.
-- Tabela usa `<th scope="col">`.
-- Gráfico SVG carrega `role="img"` + `aria-label`.
-- Diálogo Radix exige `Dialog.Title` e `Dialog.Description`.
-
-## 12. Faça / Não faça
-
-**Faça**
-- Consuma apenas variáveis semânticas.
-- Reuse os oito primitivos antes de criar o nono.
-- Mantenha a densidade: 34px de linha, 32px de controle.
-- Deixe `DataTable` cuidar do estado vazio.
-- Alinhe número e dinheiro à direita.
-- Trate `.error` de leitura como `EmptyState`.
-
-**Não faça**
-- Hex literal em UI (exceção: HTML de e-mail).
-- Radius, sombra, gradiente, glassmorphism, emoji.
-- Badge colorido fora de `Chip` / `SemaforoChip`.
-- Card de métrica — a linguagem é `StatRow`.
-- Dependência nova de UI ou de gráfico.
-- Aumentar espaçamento "para respirar".
-- `<Button>` dentro de `<Link>`.
-
-## 13. Processo
-
-Antes de construir **qualquer layout ou tela nova**, pare e alinhe com o Kaio — ele fornece instruções e modelos de referência. É portão obrigatório, não etapa opcional. Lógica, dados e arquitetura seguem com autonomia; o visual é onde ele mantém controle e revisão.
-
-Toda tela nova é comparada com `docs/design/referencias/` antes de ser dada como pronta.
-
-## 14. Arquivos relacionados
+## 12. Arquivos relacionados
 
 ```txt
-src/styles/tokens.css              fonte técnica dos tokens
-docs/design/ui-direcao-visual.md   registro do checkpoint de 03/07/2026
-docs/design/referencias/           capturas de referência visual
-docs/design/previews/              screenshots das telas entregues
-docs/dashboard-spec.md             composição de telas (anterior ao checkpoint; onde conflitar, este documento vence)
-_archive/design-system-close-crm.md  design system revogado
+src/styles/tokens.css                        fonte técnica dos tokens
+docs/specs/2026-08-06-m10-redesign-carbon.md spec da adoção (mapeamento antes→depois)
+docs/design/referencias/                     capturas de referência
+_archive/design-system-flat-pre-m10.md       visual anterior (revogado)
+_archive/design-system-close-crm.md          Close CRM (revogado)
 ```
+
+**Origem da cópia:** `/Users/kaiobp/Documents/Soren-Consorcio-dashboard` — `src/app/globals.css` (bloco `.enterprise-shell`), `src/components/layout/operational-shell.tsx` e `docs/DESIGN_SYSTEM.md`.
