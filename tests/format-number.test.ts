@@ -29,4 +29,14 @@ describe("parseNumberBR", () => {
   it('"abc" → NaN', () => {
     expect(Number.isNaN(parseNumberBR("abc"))).toBe(true);
   });
+
+  it("ponto decimal digitado no teclado numérico NÃO vira erro de 100x", () => {
+    expect(parseNumberBR("5000.50")).toBe(5000.5);
+    expect(parseNumberBR("1.05")).toBe(1.05);
+  });
+
+  it("pontos que agrupam 3 dígitos são separador de milhar", () => {
+    expect(parseNumberBR("1.234")).toBe(1234);
+    expect(parseNumberBR("1.234.567")).toBe(1234567);
+  });
 });
