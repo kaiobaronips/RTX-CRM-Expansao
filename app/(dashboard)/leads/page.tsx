@@ -1,8 +1,10 @@
 import { createServerSupabase } from "@/lib/supabase/server";
 import { formatDateBR } from "@/lib/format";
 import { Panel } from "@/components/ui/panel";
+import { PageHeader } from "@/components/ui/page-header";
 import { Chip } from "@/components/ui/chip";
 import { Button } from "@/components/ui/button";
+import { Select } from "@/components/ui/select";
 import { DataTable, type DataTableColumn } from "@/components/ui/data-table";
 import { LeadDialog, type LeadRecord } from "./lead-dialog";
 import {
@@ -14,9 +16,6 @@ import {
   TEMPERATURE_LABELS,
   TEMPERATURE_TONES,
 } from "./status";
-
-const SELECT_CLASS =
-  "h-8 px-3 bg-[var(--bg-surface)] border border-[var(--border-strong)] text-[14px] focus:outline-none focus-visible:outline-2 focus-visible:outline-[var(--accent)] focus-visible:-outline-offset-1";
 
 type LeadRow = LeadRecord & {
   branchName: string;
@@ -122,25 +121,27 @@ export default async function LeadsPage({ searchParams }: Props) {
 
   return (
     <div className="p-6 flex flex-col gap-4">
-      <Panel
+      <PageHeader
         title="Leads"
+        description="Base de leads captados, com etapa do funil, temperatura e próxima ação por registro."
         actions={
           <LeadDialog branches={branches} executives={executives} advisors={advisors} products={products} />
         }
-      >
+      />
+      <Panel>
         <form method="get" className="flex items-center gap-3 mb-4">
-          <select name="branch" defaultValue={branch ?? ""} className={SELECT_CLASS}>
+          <Select name="branch" defaultValue={branch ?? ""}>
             <option value="">Todas as praças</option>
             {branches.map((b) => (
               <option key={b.id} value={b.id}>{b.name}</option>
             ))}
-          </select>
-          <select name="status" defaultValue={status ?? ""} className={SELECT_CLASS}>
+          </Select>
+          <Select name="status" defaultValue={status ?? ""}>
             <option value="">Todos os status</option>
             {LEAD_STATUS_OPTIONS.map((s) => (
               <option key={s.value} value={s.value}>{s.label}</option>
             ))}
-          </select>
+          </Select>
           <Button type="submit" variant="secondary">Filtrar</Button>
         </form>
 

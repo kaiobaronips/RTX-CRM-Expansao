@@ -4,13 +4,15 @@ import { parseReportFilters } from "@/lib/reports/filters";
 import type { ReportRow } from "@/lib/reports/types";
 import { renderCell, formatTotal } from "@/lib/reports/render";
 import { Panel } from "@/components/ui/panel";
+import { PageHeader } from "@/components/ui/page-header";
 import { StatRow } from "@/components/ui/stat-row";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Button } from "@/components/ui/button";
+import { Select } from "@/components/ui/select";
 import { DataTable, type DataTableColumn } from "@/components/ui/data-table";
 
-const SELECT_CLASS =
-  "h-8 px-3 bg-[var(--bg-surface)] border border-[var(--border-strong)] text-[14px] focus:outline-none focus-visible:outline-2 focus-visible:outline-[var(--accent)] focus-visible:-outline-offset-1";
+const PAGE_DESCRIPTION =
+  "Relatórios operacionais consolidados, com filtros por período, praça, executivo e assessor.";
 
 const ACTION_LINK_CLASS =
   "inline-flex items-center gap-2 font-medium h-7 px-2 text-[12px] bg-[var(--bg-surface)] text-[var(--text)] border border-[var(--border-strong)] hover:bg-[var(--bg-control)] focus-visible:outline-2 focus-visible:outline-[var(--accent)] focus-visible:-outline-offset-1";
@@ -83,7 +85,8 @@ export default async function ReportsPage({ searchParams }: Props) {
       advisors: advisorsRes.error,
     });
     return (
-      <div className="p-6">
+      <div className="p-6 flex flex-col gap-4">
+        <PageHeader title="Relatórios" description={PAGE_DESCRIPTION} />
         <Panel title={definition.label}>
           <EmptyState title="Erro ao carregar dados" />
         </Panel>
@@ -119,76 +122,76 @@ export default async function ReportsPage({ searchParams }: Props) {
 
   const filterBar = (
     <form method="get" className="flex items-center gap-3 mb-4 flex-wrap">
-      <select name="report" defaultValue={definition.key} className={SELECT_CLASS}>
+      <Select name="report" defaultValue={definition.key}>
         {REPORTS.map((r) => (
           <option key={r.key} value={r.key}>
             {r.label}
           </option>
         ))}
-      </select>
+      </Select>
 
       {supports.has("periodStart") ? (
-        <select name="mesInicial" defaultValue={mesInicial} className={SELECT_CLASS}>
+        <Select name="mesInicial" defaultValue={mesInicial}>
           {months.map((m) => (
             <option key={m.value} value={m.value}>
               {m.label}
             </option>
           ))}
-        </select>
+        </Select>
       ) : null}
 
       {supports.has("periodEnd") ? (
-        <select name="mesFinal" defaultValue={mesFinal} className={SELECT_CLASS}>
+        <Select name="mesFinal" defaultValue={mesFinal}>
           {months.map((m) => (
             <option key={m.value} value={m.value}>
               {m.label}
             </option>
           ))}
-        </select>
+        </Select>
       ) : null}
 
       {supports.has("branchId") ? (
-        <select name="branch" defaultValue={filters.branchId ?? ""} className={SELECT_CLASS}>
+        <Select name="branch" defaultValue={filters.branchId ?? ""}>
           <option value="">Todas as praças</option>
           {branches.map((b) => (
             <option key={b.id} value={b.id}>
               {b.name}
             </option>
           ))}
-        </select>
+        </Select>
       ) : null}
 
       {supports.has("executiveId") ? (
-        <select name="exec" defaultValue={filters.executiveId ?? ""} className={SELECT_CLASS}>
+        <Select name="exec" defaultValue={filters.executiveId ?? ""}>
           <option value="">Todos os executivos</option>
           {executives.map((e) => (
             <option key={e.id} value={e.id}>
               {e.name}
             </option>
           ))}
-        </select>
+        </Select>
       ) : null}
 
       {supports.has("advisorId") ? (
-        <select name="advisor" defaultValue={filters.advisorId ?? ""} className={SELECT_CLASS}>
+        <Select name="advisor" defaultValue={filters.advisorId ?? ""}>
           <option value="">Todos os assessores</option>
           {advisors.map((a) => (
             <option key={a.id} value={a.id}>
               {a.name}
             </option>
           ))}
-        </select>
+        </Select>
       ) : null}
 
       {supports.has("status") && definition.statusOptions ? (
-        <select name="status" defaultValue={filters.status ?? ""} className={SELECT_CLASS}>
+        <Select name="status" defaultValue={filters.status ?? ""}>
           <option value="">Todos os status</option>
           {definition.statusOptions.map((s) => (
             <option key={s.value} value={s.value}>
               {s.label}
             </option>
           ))}
-        </select>
+        </Select>
       ) : null}
 
       <Button type="submit">Aplicar</Button>
@@ -216,6 +219,7 @@ export default async function ReportsPage({ searchParams }: Props) {
 
   return (
     <div className="p-6 flex flex-col gap-4">
+      <PageHeader title="Relatórios" description={PAGE_DESCRIPTION} />
       {totalItems.length > 0 ? <StatRow items={totalItems} /> : null}
       <Panel
         title={definition.label}

@@ -1,5 +1,6 @@
 import { createServerSupabase } from "@/lib/supabase/server";
 import { ACTIVE_FUNNEL_STAGES, type FunnelStage } from "@/lib/formulas/pipeline";
+import { PageHeader } from "@/components/ui/page-header";
 import { FUNNEL_STAGE_LABELS } from "../leads/status";
 import { OpportunityDialog } from "./opportunity-dialog";
 import { OpportunityCard, type OpportunityCardData } from "./opportunity-card";
@@ -71,16 +72,19 @@ export default async function CrmPage() {
 
   return (
     <div className="flex flex-col min-h-full">
-      <header className="h-16 shrink-0 flex items-center justify-between px-6 bg-[var(--bg-surface)] border-b border-[var(--border)]">
-        <h1 className="text-[20px] font-bold text-[var(--text)]">CRM — Funil de Oportunidades</h1>
-        <OpportunityDialog leads={leads} branches={branches} />
-      </header>
+      <div className="px-6 pt-6">
+        <PageHeader
+          title="CRM"
+          description="Funil de oportunidades por etapa, da qualificação ao fechamento."
+          actions={<OpportunityDialog leads={leads} branches={branches} />}
+        />
+      </div>
 
       <div className="flex gap-4 overflow-x-auto p-6">
         {columns.map(({ stage, rows, total }) => (
           <div key={stage} className="flex flex-col min-w-[300px] shrink-0">
             <div className="bg-[var(--bg-surface)] border border-[var(--border)] px-3 py-2 flex items-center justify-between">
-              <span className="text-[12px] font-semibold uppercase tracking-[0.28px] text-[var(--text-secondary)]">
+              <span className="text-[12px] font-medium text-[var(--text-secondary)]">
                 {FUNNEL_STAGE_LABELS[stage] ?? stage}{" "}
                 <span className="text-[var(--text-muted)]">({rows.length})</span>
               </span>

@@ -2,12 +2,16 @@ import { getCurrentProfile } from "@/lib/auth/session";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { CSV_TEMPLATE_HEADERS } from "@/lib/integrations/csv-connector";
 import { Panel } from "@/components/ui/panel";
+import { PageHeader } from "@/components/ui/page-header";
 import { EmptyState } from "@/components/ui/empty-state";
 import { DataTable, type DataTableColumn } from "@/components/ui/data-table";
 import { Chip } from "@/components/ui/chip";
 import { UploadForm } from "./upload-form";
 import { ConnectorSyncForm } from "./connector-sync-form";
 import { REMOTE_CONNECTORS } from "@/lib/integrations/remote-registry";
+
+const PAGE_DESCRIPTION =
+  "Importação de leads via upload de CSV e sincronização com conectores externos.";
 
 const STATUS_CHIP: Record<string, { tone: "success" | "warning" | "danger"; label: string }> = {
   success: { tone: "success", label: "Sucesso" },
@@ -61,8 +65,9 @@ export default async function IntegracoesPage() {
   if (error) {
     console.error("integracoes: falha ao carregar histórico:", error);
     return (
-      <div className="p-6">
-        <Panel title="Integrações">
+      <div className="p-6 flex flex-col gap-4">
+        <PageHeader title="Integrações" description={PAGE_DESCRIPTION} />
+        <Panel>
           <EmptyState title="Erro ao carregar dados" />
         </Panel>
       </div>
@@ -102,6 +107,7 @@ export default async function IntegracoesPage() {
 
   return (
     <div className="p-6 flex flex-col gap-4">
+      <PageHeader title="Integrações" description={PAGE_DESCRIPTION} />
       <Panel title="Importar leads (CSV)">
         <div className="flex flex-col gap-3">
           <p className="text-[14px] text-[var(--text-secondary)]">

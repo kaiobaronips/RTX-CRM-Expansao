@@ -1,8 +1,10 @@
 import { createServerSupabase } from "@/lib/supabase/server";
 import { Panel } from "@/components/ui/panel";
+import { PageHeader } from "@/components/ui/page-header";
 import { StatRow } from "@/components/ui/stat-row";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Button } from "@/components/ui/button";
+import { Select } from "@/components/ui/select";
 import { DataTable, type DataTableColumn } from "@/components/ui/data-table";
 import { SemaforoChip } from "@/components/ui/semaforo-chip";
 import { monthLabels } from "@/lib/formulas/branch-goals";
@@ -25,8 +27,7 @@ const percent = new Intl.NumberFormat("pt-BR", {
   maximumFractionDigits: 1,
 });
 
-const SELECT_CLASS =
-  "h-8 px-3 bg-[var(--bg-surface)] border border-[var(--border-strong)] text-[14px] focus:outline-none focus-visible:outline-2 focus-visible:outline-[var(--accent)] focus-visible:-outline-offset-1";
+const PAGE_DESCRIPTION = "Ritmo de atingimento de metas por praça, executivo ou assessor.";
 
 type Dimension = "praca" | "executivo" | "assessor";
 
@@ -94,8 +95,9 @@ export default async function MetasPage({ searchParams }: Props) {
 
   if (branchesRes.error || executivesRes.error || advisorsRes.error) {
     return (
-      <div className="p-6">
-        <Panel title="Metas">
+      <div className="p-6 flex flex-col gap-4">
+        <PageHeader title="Metas" description={PAGE_DESCRIPTION} />
+        <Panel>
           <EmptyState title="Erro ao carregar dados" />
         </Panel>
       </div>
@@ -120,12 +122,12 @@ export default async function MetasPage({ searchParams }: Props) {
 
   const controls = (
     <form method="get" className="flex items-center gap-3 mb-4 flex-wrap">
-      <select name="dim" defaultValue={dim} className={SELECT_CLASS}>
+      <Select name="dim" defaultValue={dim}>
         <option value="praca">Praça</option>
         <option value="executivo">Executivo</option>
         <option value="assessor">Assessor</option>
-      </select>
-      <select name="entity" defaultValue={selectedEntity ?? ""} className={SELECT_CLASS}>
+      </Select>
+      <Select name="entity" defaultValue={selectedEntity ?? ""}>
         {entityOptions.length === 0 ? (
           <option value="">— nenhuma —</option>
         ) : (
@@ -135,14 +137,14 @@ export default async function MetasPage({ searchParams }: Props) {
             </option>
           ))
         )}
-      </select>
-      <select name="period" defaultValue={period} className={SELECT_CLASS}>
+      </Select>
+      <Select name="period" defaultValue={period}>
         {PERIOD_OPTIONS.map((p) => (
           <option key={p.value} value={p.value}>
             {p.label}
           </option>
         ))}
-      </select>
+      </Select>
       <Button type="submit" variant="secondary">
         Filtrar
       </Button>
@@ -151,8 +153,9 @@ export default async function MetasPage({ searchParams }: Props) {
 
   if (!selectedEntity) {
     return (
-      <div className="p-6">
-        <Panel title="Metas">
+      <div className="p-6 flex flex-col gap-4">
+        <PageHeader title="Metas" description={PAGE_DESCRIPTION} />
+        <Panel>
           {controls}
           <EmptyState title="Nenhuma entidade cadastrada para esta dimensão" />
         </Panel>
@@ -215,9 +218,10 @@ export default async function MetasPage({ searchParams }: Props) {
 
   if (goalsRes.error || contribRes.error) {
     return (
-      <div className="p-6">
-        <Panel
+      <div className="p-6 flex flex-col gap-4">
+        <PageHeader
           title="Metas"
+          description={`Ritmo de atingimento de metas — ${DIMENSION_LABELS[dim]}: ${entityName}.`}
           actions={
             <GoalsDialog
               key={`${dialogKeyBase}-error`}
@@ -228,7 +232,8 @@ export default async function MetasPage({ searchParams }: Props) {
               entityName={entityName}
             />
           }
-        >
+        />
+        <Panel>
           {controls}
           <EmptyState title="Erro ao carregar dados" />
         </Panel>
@@ -266,8 +271,13 @@ export default async function MetasPage({ searchParams }: Props) {
 
   if (goals.length === 0) {
     return (
-      <div className="p-6">
-        <Panel title="Metas" actions={dialog}>
+      <div className="p-6 flex flex-col gap-4">
+        <PageHeader
+          title="Metas"
+          description={`Ritmo de atingimento de metas — ${DIMENSION_LABELS[dim]}: ${entityName}.`}
+          actions={dialog}
+        />
+        <Panel>
           {controls}
           <EmptyState
             title="Nenhuma meta definida para esta seleção"
@@ -365,8 +375,13 @@ export default async function MetasPage({ searchParams }: Props) {
 
   return (
     <div className="p-6 flex flex-col gap-4">
+      <PageHeader
+        title="Metas"
+        description={`Ritmo de atingimento de metas — ${DIMENSION_LABELS[dim]}: ${entityName}.`}
+        actions={dialog}
+      />
       <StatRow items={statItems} />
-      <Panel title="Metas" actions={dialog}>
+      <Panel>
         {controls}
         <DataTable
           columns={columns}

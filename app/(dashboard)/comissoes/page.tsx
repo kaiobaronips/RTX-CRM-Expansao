@@ -1,9 +1,11 @@
 import { createServerSupabase } from "@/lib/supabase/server";
 import { getCurrentProfile } from "@/lib/auth/session";
 import { Panel } from "@/components/ui/panel";
+import { PageHeader } from "@/components/ui/page-header";
 import { StatRow } from "@/components/ui/stat-row";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Button } from "@/components/ui/button";
+import { Select } from "@/components/ui/select";
 import { Chip } from "@/components/ui/chip";
 import { DataTable, type DataTableColumn } from "@/components/ui/data-table";
 import { GenerateButton } from "./generate-button";
@@ -17,8 +19,7 @@ const percent = new Intl.NumberFormat("pt-BR", {
   maximumFractionDigits: 2,
 });
 
-const SELECT_CLASS =
-  "h-8 px-3 bg-[var(--bg-surface)] border border-[var(--border-strong)] text-[14px] focus:outline-none focus-visible:outline-2 focus-visible:outline-[var(--accent)] focus-visible:-outline-offset-1";
+const PAGE_DESCRIPTION = "Fechamento mensal de comissões de executivos e assessores por praça.";
 
 const STATUS_CHIP: Record<string, { tone: "warning" | "success" | "neutral"; label: string }> = {
   pending: { tone: "warning", label: "Pendente" },
@@ -67,13 +68,13 @@ export default async function ComissoesPage({ searchParams }: Props) {
 
   const monthSelector = (
     <form method="get" className="flex items-center gap-3 mb-4 flex-wrap">
-      <select name="mes" defaultValue={mes} className={SELECT_CLASS}>
+      <Select name="mes" defaultValue={mes}>
         {months.map((m) => (
           <option key={m.value} value={m.value}>
             {m.label}
           </option>
         ))}
-      </select>
+      </Select>
       <Button type="submit" variant="secondary">
         Filtrar
       </Button>
@@ -88,8 +89,9 @@ export default async function ComissoesPage({ searchParams }: Props) {
       branches: branchesRes.error,
     });
     return (
-      <div className="p-6">
-        <Panel title="Comissões">
+      <div className="p-6 flex flex-col gap-4">
+        <PageHeader title="Comissões" description={PAGE_DESCRIPTION} />
+        <Panel>
           {monthSelector}
           <EmptyState title="Erro ao carregar dados" />
         </Panel>
@@ -176,11 +178,13 @@ export default async function ComissoesPage({ searchParams }: Props) {
 
   return (
     <div className="p-6 flex flex-col gap-4">
-      <StatRow items={statItems} />
-      <Panel
+      <PageHeader
         title="Comissões"
+        description={PAGE_DESCRIPTION}
         actions={isAdmin ? <GenerateButton periodStart={periodStart} /> : undefined}
-      >
+      />
+      <StatRow items={statItems} />
+      <Panel>
         {monthSelector}
         <DataTable
           columns={columns}

@@ -2,9 +2,11 @@ import Link from "next/link";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { getCurrentProfile } from "@/lib/auth/session";
 import { Panel } from "@/components/ui/panel";
+import { PageHeader } from "@/components/ui/page-header";
 import { StatRow } from "@/components/ui/stat-row";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Button } from "@/components/ui/button";
+import { Select } from "@/components/ui/select";
 import { DataTable, type DataTableColumn } from "@/components/ui/data-table";
 import { AumChart } from "./aum-chart";
 import {
@@ -23,9 +25,6 @@ const percent = new Intl.NumberFormat("pt-BR", {
   minimumFractionDigits: 2,
   maximumFractionDigits: 2,
 });
-
-const SELECT_CLASS =
-  "h-8 px-3 bg-[var(--bg-surface)] border border-[var(--border-strong)] text-[14px] focus:outline-none focus-visible:outline-2 focus-visible:outline-[var(--accent)] focus-visible:-outline-offset-1";
 
 type BranchRow = {
   id: string;
@@ -154,16 +153,29 @@ export default async function FinancialPage({ searchParams }: Props) {
 
   return (
     <div className="flex flex-col gap-4">
+      <PageHeader
+        title="Financeiro"
+        description="Capital captado, AUM e custo do capital consolidados por praça."
+        actions={
+          <Link
+            href={`/financial/rentabilidade?mes=${monthKey}`}
+            className="text-[13px] text-[var(--accent)] hover:underline"
+          >
+            Lançar rentabilidade
+          </Link>
+        }
+      />
+
       <form method="get" className="flex items-end gap-3">
         <label className="flex flex-col gap-1">
-          <span className="text-[12px] uppercase tracking-[0.28px] text-[var(--text-secondary)]">
+          <span className="text-[12px] font-medium text-[var(--text-secondary)]">
             Competência
           </span>
-          <select name="mes" defaultValue={monthKey} className={SELECT_CLASS}>
+          <Select name="mes" defaultValue={monthKey}>
             {months.map((m) => (
               <option key={m.value} value={m.value}>{m.label}</option>
             ))}
-          </select>
+          </Select>
         </label>
         <Button type="submit" variant="secondary" size="sm">Aplicar</Button>
       </form>
@@ -188,17 +200,7 @@ export default async function FinancialPage({ searchParams }: Props) {
         />
       </Panel>
 
-      <Panel
-        title="Evolução do AUM — 12 meses"
-        actions={
-          <Link
-            href={`/financial/rentabilidade?mes=${monthKey}`}
-            className="text-[13px] text-[var(--accent)] hover:underline"
-          >
-            Lançar rentabilidade
-          </Link>
-        }
-      >
+      <Panel title="Evolução do AUM — 12 meses">
         <AumChart points={series.map((p) => ({ monthKey: p.monthKey, aumEnd: p.aumEnd }))} />
       </Panel>
 

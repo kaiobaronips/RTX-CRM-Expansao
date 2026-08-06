@@ -4,6 +4,7 @@ import { getCurrentProfile } from "@/lib/auth/session";
 import { DEFAULT_THEME, THEME_COOKIE, isTheme } from "@/lib/theme";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { Panel } from "@/components/ui/panel";
+import { PageHeader } from "@/components/ui/page-header";
 import { Chip } from "@/components/ui/chip";
 import { DataTable, type DataTableColumn } from "@/components/ui/data-table";
 import { UserDialog } from "./user-dialog";
@@ -132,11 +133,11 @@ export default async function SettingsPage() {
 
   return (
     <div className="flex flex-col min-h-full">
-      <header className="h-[88px] shrink-0 flex flex-col justify-center px-6 bg-[var(--bg-surface)] border-b border-[var(--border)]">
-        <h1 className="text-[24px] font-bold text-[var(--text)]">Configurações</h1>
-      </header>
-
       <div className="p-6 flex flex-col gap-6">
+        <PageHeader
+          title="Configurações"
+          description="Usuários, tema, probabilidades do funil e trilha de auditoria da plataforma."
+        />
         {profile.role === "admin" ? (
           <Panel title="Usuários" actions={<UserDialog />}>
             <DataTable

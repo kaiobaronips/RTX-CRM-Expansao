@@ -2,6 +2,7 @@ import Link from "next/link";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { formatDateBR } from "@/lib/format";
 import { Panel } from "@/components/ui/panel";
+import { PageHeader } from "@/components/ui/page-header";
 import { Chip } from "@/components/ui/chip";
 import { DataTable, type DataTableColumn } from "@/components/ui/data-table";
 import { SemaforoChip } from "@/components/ui/semaforo-chip";
@@ -160,11 +161,13 @@ export default async function AdvisorsPage() {
   ];
 
   return (
-    <div className="p-6">
-      <Panel
+    <div className="p-6 flex flex-col gap-4">
+      <PageHeader
         title="Assessores"
+        description="Equipe de assessores por praça, com comissão, semáforo e histórico de entrada."
         actions={<AdvisorDialog branches={branches} executives={executives} />}
-      >
+      />
+      <Panel>
         <DataTable
           columns={columns}
           rows={rows}

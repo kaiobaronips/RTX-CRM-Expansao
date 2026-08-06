@@ -2,6 +2,7 @@ import Link from "next/link";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { formatDateBR } from "@/lib/format";
 import { Panel } from "@/components/ui/panel";
+import { PageHeader } from "@/components/ui/page-header";
 import { Chip } from "@/components/ui/chip";
 import { DataTable, type DataTableColumn } from "@/components/ui/data-table";
 import { SemaforoChip } from "@/components/ui/semaforo-chip";
@@ -173,8 +174,13 @@ export default async function ExecutivesPage() {
   ];
 
   return (
-    <div className="p-6">
-      <Panel title="Executivos" actions={<ExecutiveDialog branches={branches} />}>
+    <div className="p-6 flex flex-col gap-4">
+      <PageHeader
+        title="Executivos"
+        description="Equipe de executivos por praça, com performance, semáforo e fee de gestão."
+        actions={<ExecutiveDialog branches={branches} />}
+      />
+      <Panel>
         <DataTable
           columns={columns}
           rows={rows}

@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 import { useFormStatus } from "react-dom";
 import { Button } from "@/components/ui/button";
+import { Select } from "@/components/ui/select";
 import { generateReturnsAction, type ReturnsActionState } from "./actions";
 
 const INITIAL_STATE: ReturnsActionState = {};
@@ -31,7 +32,7 @@ export function GenerateForm({ competence, branches }: Props) {
     <form action={formAction} className="flex flex-wrap items-end gap-3">
       <input type="hidden" name="competence" value={competence} />
       <label className="flex flex-col gap-1">
-        <span className="text-[12px] uppercase tracking-[0.28px] text-[var(--text-secondary)]">
+        <span className="text-[12px] font-medium text-[var(--text-secondary)]">
           Taxa base (% a.m.)
         </span>
         <input
@@ -43,15 +44,15 @@ export function GenerateForm({ competence, branches }: Props) {
         />
       </label>
       <label className="flex flex-col gap-1">
-        <span className="text-[12px] uppercase tracking-[0.28px] text-[var(--text-secondary)]">
+        <span className="text-[12px] font-medium text-[var(--text-secondary)]">
           Praça
         </span>
-        <select name="branchId" defaultValue="" className={FIELD_CLASS}>
+        <Select name="branchId" defaultValue="">
           <option value="">Todas</option>
           {branches.map((b) => (
             <option key={b.id} value={b.id}>{b.name}</option>
           ))}
-        </select>
+        </Select>
       </label>
       <SubmitButton />
       {state.error ? (

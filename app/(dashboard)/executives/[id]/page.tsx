@@ -15,6 +15,7 @@ import { executiveFeeRate, commissionAmount } from "@/lib/formulas/commissions";
 import type { OppLike } from "@/lib/formulas/forecast";
 import { formatDateBR } from "@/lib/format";
 import { Panel } from "@/components/ui/panel";
+import { PageHeader } from "@/components/ui/page-header";
 import { Chip } from "@/components/ui/chip";
 import { StatRow } from "@/components/ui/stat-row";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -271,23 +272,24 @@ export default async function ExecutivePage({ params }: Props) {
 
   return (
     <div className="flex flex-col min-h-full">
-      <header className="shrink-0 flex items-center justify-between px-6 py-5 bg-[var(--bg-surface)] border-b border-[var(--border)]">
-        <div>
-          <div className="flex items-center gap-3">
-            <h1 className="text-[24px] font-bold text-[var(--text)]">{executive.name}</h1>
-            <Chip tone={EXECUTIVE_STATUS_TONES[executive.status] ?? "neutral"}>
-              {EXECUTIVE_STATUS_LABELS[executive.status] ?? executive.status}
-            </Chip>
-            <SemaforoChip status={executiveSemaforo} />
-          </div>
-          <p className="text-[12px] text-[var(--text-secondary)] mt-1">
-            Praça: {branch?.name ?? "—"} · Início: {formatDateBR(executive.start_date)}
-          </p>
-        </div>
-        <Link href="/executives" className={BACK_LINK_CLASS}>
-          Voltar
-        </Link>
-      </header>
+      <div className="px-6 pt-6">
+        <PageHeader
+          eyebrow="Executivos"
+          title={executive.name}
+          description={`Praça: ${branch?.name ?? "—"} · Início: ${formatDateBR(executive.start_date)}.`}
+          actions={
+            <>
+              <Chip tone={EXECUTIVE_STATUS_TONES[executive.status] ?? "neutral"}>
+                {EXECUTIVE_STATUS_LABELS[executive.status] ?? executive.status}
+              </Chip>
+              <SemaforoChip status={executiveSemaforo} />
+              <Link href="/executives" className={BACK_LINK_CLASS}>
+                Voltar
+              </Link>
+            </>
+          }
+        />
+      </div>
 
       <div className="p-6 flex flex-col gap-6">
         {financialError ? (

@@ -33,7 +33,7 @@ export function AumChart({ points }: { points: AumPoint[] }) {
   return (
     <div className="w-full overflow-x-auto">
       <div className="flex items-baseline justify-between mb-3">
-        <span className="text-[12px] uppercase tracking-[0.28px] text-[var(--text-secondary)]">
+        <span className="text-[12px] font-medium text-[var(--text-secondary)]">
           Máximo no período
         </span>
         <span className="text-[14px] font-semibold text-[var(--text)]">

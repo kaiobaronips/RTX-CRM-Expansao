@@ -4,9 +4,11 @@ import { isoWeekRange } from "@/lib/formulas/weekly";
 import { formatDateBR } from "@/lib/format";
 import type { Semaforo } from "@/lib/formulas/semaforo";
 import { Panel } from "@/components/ui/panel";
+import { PageHeader } from "@/components/ui/page-header";
 import { StatRow } from "@/components/ui/stat-row";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Button } from "@/components/ui/button";
+import { Select } from "@/components/ui/select";
 import { DataTable, type DataTableColumn } from "@/components/ui/data-table";
 import { SemaforoChip } from "@/components/ui/semaforo-chip";
 import { Chip } from "@/components/ui/chip";
@@ -20,9 +22,6 @@ const percent = new Intl.NumberFormat("pt-BR", {
   minimumFractionDigits: 2,
   maximumFractionDigits: 2,
 });
-
-const SELECT_CLASS =
-  "h-8 px-3 bg-[var(--bg-surface)] border border-[var(--border-strong)] text-[14px] focus:outline-none focus-visible:outline-2 focus-visible:outline-[var(--accent)] focus-visible:-outline-offset-1";
 
 const WEEK_RE = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -76,8 +75,12 @@ export default async function GovernancaPage({ searchParams }: Props) {
   if (weeksRes.error) {
     console.error("governanca: falha ao carregar semanas:", weeksRes.error);
     return (
-      <div className="p-6">
-        <Panel title="Governança Semanal">
+      <div className="p-6 flex flex-col gap-4">
+        <PageHeader
+          title="Governança"
+          description="Ciclo semanal de acompanhamento: metas, pipeline e decisões por praça."
+        />
+        <Panel>
           <EmptyState title="Erro ao carregar dados" />
         </Panel>
       </div>
@@ -106,8 +109,8 @@ export default async function GovernancaPage({ searchParams }: Props) {
     .order("branch_id");
 
   const weekSelector = (
-    <form method="get" className="flex items-center gap-3 mb-4 flex-wrap">
-      <select name="week" defaultValue={week} className={SELECT_CLASS}>
+    <form method="get" className="flex items-center gap-3 flex-wrap">
+      <Select name="week" defaultValue={week}>
         {distinctWeeks.length > 0 ? (
           distinctWeeks.map((w) => (
             <option key={w} value={w}>
@@ -117,23 +120,27 @@ export default async function GovernancaPage({ searchParams }: Props) {
         ) : (
           <option value={week}>{formatDateBR(week)}</option>
         )}
-      </select>
+      </Select>
       <Button type="submit" variant="secondary">
         Ver
       </Button>
     </form>
   );
 
+  const pageHeader = (
+    <PageHeader
+      title="Governança"
+      description="Ciclo semanal de acompanhamento: metas, pipeline e decisões por praça."
+      actions={<GenerateWeekForm defaultWeekStart={currentMonday} canGenerate={canGenerate} />}
+    />
+  );
+
   if (reportsRes.error) {
     console.error("governanca: falha ao carregar one-pager:", reportsRes.error);
     return (
       <div className="p-6 flex flex-col gap-4">
-        <Panel
-          title="Governança Semanal"
-          actions={<GenerateWeekForm defaultWeekStart={currentMonday} canGenerate={canGenerate} />}
-        >
-          {weekSelector}
-        </Panel>
+        {pageHeader}
+        {weekSelector}
         <Panel title={`One-pager — semana de ${formatDateBR(week)}`}>
           <EmptyState title="Erro ao carregar dados" />
         </Panel>
@@ -321,12 +328,8 @@ export default async function GovernancaPage({ searchParams }: Props) {
 
   return (
     <div className="p-6 flex flex-col gap-4">
-      <Panel
-        title="Governança Semanal"
-        actions={<GenerateWeekForm defaultWeekStart={currentMonday} canGenerate={canGenerate} />}
-      >
-        {weekSelector}
-      </Panel>
+      {pageHeader}
+      {weekSelector}
       <Panel title={`One-pager — semana de ${formatDateBR(week)}`}>
         {rows.length > 0 ? <StatRow items={statItems} /> : null}
         <div className="mt-4">

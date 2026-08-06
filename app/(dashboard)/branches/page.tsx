@@ -3,6 +3,7 @@ import { createServerSupabase } from "@/lib/supabase/server";
 import { accumulatedTarget } from "@/lib/formulas/goals";
 import { formatDateBR } from "@/lib/format";
 import { Panel } from "@/components/ui/panel";
+import { PageHeader } from "@/components/ui/page-header";
 import { Chip } from "@/components/ui/chip";
 import { DataTable, type DataTableColumn } from "@/components/ui/data-table";
 import { NewBranchDialog } from "./new-branch-dialog";
@@ -103,8 +104,13 @@ export default async function BranchesPage() {
   ];
 
   return (
-    <div className="p-6">
-      <Panel title="Cidades" actions={<NewBranchDialog executives={availableExecutives} />}>
+    <div className="p-6 flex flex-col gap-4">
+      <PageHeader
+        title="Cidades"
+        description="Praças operacionais do grupo, com meta, executivo responsável e status."
+        actions={<NewBranchDialog executives={availableExecutives} />}
+      />
+      <Panel>
         <DataTable
           columns={columns}
           rows={rows}

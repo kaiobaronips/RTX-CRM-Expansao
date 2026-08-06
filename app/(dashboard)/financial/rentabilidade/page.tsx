@@ -2,9 +2,11 @@ import Link from "next/link";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { getCurrentProfile } from "@/lib/auth/session";
 import { Panel } from "@/components/ui/panel";
+import { PageHeader } from "@/components/ui/page-header";
 import { StatRow } from "@/components/ui/stat-row";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Button } from "@/components/ui/button";
+import { Select } from "@/components/ui/select";
 import { Chip } from "@/components/ui/chip";
 import { DataTable, type DataTableColumn } from "@/components/ui/data-table";
 import { GenerateForm } from "./generate-form";
@@ -18,9 +20,6 @@ import {
 } from "@/lib/formulas/months";
 
 const currency = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
-
-const SELECT_CLASS =
-  "h-8 px-3 bg-[var(--bg-surface)] border border-[var(--border-strong)] text-[14px] focus:outline-none focus-visible:outline-2 focus-visible:outline-[var(--accent)] focus-visible:-outline-offset-1";
 
 type Row = {
   id: string;
@@ -135,24 +134,30 @@ export default async function RentabilidadePage({ searchParams }: Props) {
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex items-end justify-between gap-3">
-        <form method="get" className="flex items-end gap-3">
-          <label className="flex flex-col gap-1">
-            <span className="text-[12px] uppercase tracking-[0.28px] text-[var(--text-secondary)]">
-              Competência
-            </span>
-            <select name="mes" defaultValue={monthKey} className={SELECT_CLASS}>
-              {months.map((m) => (
-                <option key={m.value} value={m.value}>{m.label}</option>
-              ))}
-            </select>
-          </label>
-          <Button type="submit" variant="secondary" size="sm">Aplicar</Button>
-        </form>
-        <Link href={`/financial?mes=${monthKey}`} className="text-[13px] text-[var(--accent)] hover:underline">
-          Voltar ao consolidado
-        </Link>
-      </div>
+      <PageHeader
+        eyebrow="Financeiro"
+        title="Rentabilidade"
+        description="Lançamentos de rentabilidade por cotista na competência selecionada."
+        actions={
+          <Link href={`/financial?mes=${monthKey}`} className="text-[13px] text-[var(--accent)] hover:underline">
+            Voltar ao consolidado
+          </Link>
+        }
+      />
+
+      <form method="get" className="flex items-end gap-3">
+        <label className="flex flex-col gap-1">
+          <span className="text-[12px] font-medium text-[var(--text-secondary)]">
+            Competência
+          </span>
+          <Select name="mes" defaultValue={monthKey}>
+            {months.map((m) => (
+              <option key={m.value} value={m.value}>{m.label}</option>
+            ))}
+          </Select>
+        </label>
+        <Button type="submit" variant="secondary" size="sm">Aplicar</Button>
+      </form>
 
       <StatRow
         items={[

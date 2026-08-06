@@ -3,13 +3,11 @@
 import { useActionState } from "react";
 import { useFormStatus } from "react-dom";
 import { Button } from "@/components/ui/button";
+import { Select } from "@/components/ui/select";
 import { syncConnectorAction, type SyncActionState } from "./actions";
 
 const INITIAL_STATE: SyncActionState = {};
 const MAX_ERRORS_SHOWN = 10;
-
-const SELECT_CLASS =
-  "h-8 px-3 bg-[var(--bg-surface)] border border-[var(--border-strong)] text-[14px] focus:outline-none focus-visible:outline-2 focus-visible:outline-[var(--accent)] focus-visible:-outline-offset-1";
 
 function SubmitButton() {
   const { pending } = useFormStatus();
@@ -35,14 +33,14 @@ export function ConnectorSyncForm({
     <form action={formAction} className="flex flex-col gap-3">
       <input type="hidden" name="connectorKey" value={connectorKey} />
       <div className="flex items-center gap-3">
-        <select name="branchId" className={SELECT_CLASS} required defaultValue="">
+        <Select name="branchId" required defaultValue="">
           <option value="">Praça de destino…</option>
           {branches.map((b) => (
             <option key={b.id} value={b.id}>
               {b.name}
             </option>
           ))}
-        </select>
+        </Select>
         <SubmitButton />
       </div>
 

@@ -1,5 +1,6 @@
 import { createServerSupabase } from "@/lib/supabase/server";
 import { Panel } from "@/components/ui/panel";
+import { PageHeader } from "@/components/ui/page-header";
 import { StatRow } from "@/components/ui/stat-row";
 import { EmptyState } from "@/components/ui/empty-state";
 import { DataTable, type DataTableColumn } from "@/components/ui/data-table";
@@ -66,6 +67,8 @@ type GroupRow = {
   ponderado: number;
 };
 
+const PAGE_DESCRIPTION = "Cobertura de meta e forecast por praça, etapa, executivo e assessor.";
+
 function groupOpen(opps: OppLike[], keyOf: (o: OppLike) => string | null): Map<string, OppLike[]> {
   const groups = new Map<string, OppLike[]>();
   for (const o of opps.filter(isOpen)) {
@@ -120,8 +123,9 @@ export default async function PipelinePage() {
     contributionsRes.error
   ) {
     return (
-      <div className="p-6">
-        <Panel title="Pipeline & Forecast">
+      <div className="p-6 flex flex-col gap-4">
+        <PageHeader title="Pipeline" description={PAGE_DESCRIPTION} />
+        <Panel>
           <EmptyState title="Erro ao carregar dados" />
         </Panel>
       </div>
@@ -280,9 +284,10 @@ export default async function PipelinePage() {
 
   return (
     <div className="p-6 flex flex-col gap-4">
+      <PageHeader title="Pipeline" description={PAGE_DESCRIPTION} />
       <StatRow items={statItems} />
       {!hasOpenOpps ? (
-        <Panel title="Pipeline & Forecast">
+        <Panel>
           <EmptyState title="Nenhuma oportunidade em aberto" />
         </Panel>
       ) : (

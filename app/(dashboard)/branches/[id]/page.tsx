@@ -6,6 +6,7 @@ import { monthLabels } from "@/lib/formulas/branch-goals";
 import { aumTotal, avgTicket, type InvestorLike } from "@/lib/formulas/crm";
 import { formatDateBR } from "@/lib/format";
 import { Panel } from "@/components/ui/panel";
+import { PageHeader } from "@/components/ui/page-header";
 import { Chip } from "@/components/ui/chip";
 import { StatRow } from "@/components/ui/stat-row";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -249,24 +250,25 @@ export default async function BranchPage({ params }: Props) {
 
   return (
     <div className="flex flex-col min-h-full">
-      <header className="shrink-0 flex items-center justify-between px-6 py-5 bg-[var(--bg-surface)] border-b border-[var(--border)]">
-        <div>
-          <div className="flex items-center gap-3">
-            <h1 className="text-[24px] font-bold text-[var(--text)]">{branch.name}</h1>
-            <Chip tone="neutral">Tier {branch.tier}</Chip>
-            <Chip tone={BRANCH_STATUS_TONES[branch.status] ?? "neutral"}>
-              {BRANCH_STATUS_LABELS[branch.status] ?? branch.status}
-            </Chip>
-            <SemaforoChip status={branchSemaforo} />
-          </div>
-          <p className="text-[12px] text-[var(--text-secondary)] mt-1">
-            Início: {formatDateBR(branch.start_date)}
-          </p>
-        </div>
-        <Link href="/branches" className={BACK_LINK_CLASS}>
-          Voltar
-        </Link>
-      </header>
+      <div className="px-6 pt-6">
+        <PageHeader
+          eyebrow="Cidades"
+          title={branch.name}
+          description={`Início da operação: ${formatDateBR(branch.start_date)}.`}
+          actions={
+            <>
+              <Chip tone="neutral">Tier {branch.tier}</Chip>
+              <Chip tone={BRANCH_STATUS_TONES[branch.status] ?? "neutral"}>
+                {BRANCH_STATUS_LABELS[branch.status] ?? branch.status}
+              </Chip>
+              <SemaforoChip status={branchSemaforo} />
+              <Link href="/branches" className={BACK_LINK_CLASS}>
+                Voltar
+              </Link>
+            </>
+          }
+        />
+      </div>
 
       <div className="p-6 flex flex-col gap-6">
         <StatRow items={statItems} />
@@ -303,7 +305,7 @@ export default async function BranchPage({ params }: Props) {
           <Panel title="Equipe local">
             <div className="flex flex-col gap-5">
               <div>
-                <h3 className="text-[12px] font-semibold uppercase tracking-[0.28px] text-[var(--text-secondary)] mb-2">
+                <h3 className="text-[12px] font-medium text-[var(--text-secondary)] mb-2">
                   Executivo responsável
                 </h3>
                 {executive ? (
@@ -319,7 +321,7 @@ export default async function BranchPage({ params }: Props) {
               </div>
 
               <div>
-                <h3 className="text-[12px] font-semibold uppercase tracking-[0.28px] text-[var(--text-secondary)] mb-2">
+                <h3 className="text-[12px] font-medium text-[var(--text-secondary)] mb-2">
                   Assessores
                 </h3>
                 <DataTable

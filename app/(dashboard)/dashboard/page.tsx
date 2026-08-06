@@ -4,6 +4,7 @@ import { monthCaptation, rankBy, type InvestorLike, type ContributionLike } from
 import type { MonthlyGoal } from "@/lib/formulas/goals";
 import { StatRow } from "@/components/ui/stat-row";
 import { Panel } from "@/components/ui/panel";
+import { PageHeader } from "@/components/ui/page-header";
 import { EmptyState } from "@/components/ui/empty-state";
 import { DataTable, type DataTableColumn } from "@/components/ui/data-table";
 import { SemaforoChip } from "@/components/ui/semaforo-chip";
@@ -415,10 +416,13 @@ export default async function DashboardPage() {
 
   return (
     <div className="flex flex-col min-h-full">
-      <header className="h-[88px] shrink-0 flex flex-col justify-center px-6 bg-[var(--bg-surface)] border-b border-[var(--border)]">
-        <h1 className="text-[24px] font-bold text-[var(--text)]">Visão Geral</h1>
-        <p className="text-[12px] text-[var(--text-secondary)] mt-1">{dateLabel}</p>
-      </header>
+      <div className="px-6 pt-6">
+        <PageHeader
+          title="Visão Geral"
+          description="Indicadores consolidados de captação, AUM e metas do grupo em todas as praças."
+          actions={<span className="text-[13px] text-[var(--text-secondary)]">{dateLabel}</span>}
+        />
+      </div>
 
       <div className="p-6 pb-0">
         <StatRow items={statItems} />
@@ -447,7 +451,7 @@ export default async function DashboardPage() {
                 const pct = maxCaptation > 0 ? (m.captation / maxCaptation) * 100 : 0;
                 return (
                   <div key={m.label} className="flex items-center gap-3 text-[12px]">
-                    <span className="w-14 shrink-0 text-[var(--text-secondary)] uppercase tracking-[0.28px]">
+                    <span className="w-14 shrink-0 text-[var(--text-secondary)]">
                       {m.label}
                     </span>
                     <div className="flex-1 bg-[var(--bg-app)]">
