@@ -2,15 +2,24 @@ type Item = { value: string; label: string; sublabel?: string; accent?: boolean 
 
 export function StatRow({ items }: { items: Item[] }) {
   return (
-    <div className="flex bg-[var(--bg-surface)] border border-[var(--border)] divide-x divide-[var(--border)] overflow-x-auto">
+    <div className="grid grid-cols-2 border-t border-l border-[var(--border)] md:grid-cols-3 lg:grid-cols-4">
       {items.map((it) => (
-        <div key={it.label} className="flex-1 min-w-[140px] px-5 py-4">
-          <div className={`text-[24px] font-bold leading-tight ${it.accent ? "text-[var(--accent)]" : "text-[var(--text)]"}`}>
+        <div
+          key={it.label}
+          className={`min-w-0 border-r border-b border-[var(--border)] bg-[var(--bg-surface)] p-3 ${
+            it.accent ? "border-t-[3px] border-t-[var(--accent)] bg-[var(--accent-soft)] pt-[9px]" : ""
+          }`}
+        >
+          <div className="text-[12px] leading-4 text-[var(--text-secondary)]">{it.label}</div>
+          <div
+            className={`mt-[5px] block text-[32px] font-normal leading-[38px] tabular-nums whitespace-nowrap ${
+              it.accent ? "text-[var(--accent-text)]" : "text-[var(--text)]"
+            }`}
+          >
             {it.value}
           </div>
-          <div className="text-[14px] font-semibold text-[var(--text)] mt-1">{it.label}</div>
           {it.sublabel ? (
-            <div className="text-[12px] uppercase tracking-[0.28px] text-[var(--text-secondary)] mt-0.5">{it.sublabel}</div>
+            <div className="mt-1 text-[12px] leading-4 text-[var(--text-muted)]">{it.sublabel}</div>
           ) : null}
         </div>
       ))}

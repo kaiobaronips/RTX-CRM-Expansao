@@ -15,7 +15,7 @@ type Props<T> = {
   emptyMessage?: string;
 };
 
-/** Tabela densa reutilizável: header 34px uppercase, linhas 34px, sem sombra/radius. */
+/** Tabela Carbon: header 40px, linhas 48px, borda só horizontal, hover na linha. */
 export function DataTable<T>({ columns, rows, rowKey, emptyMessage = "Nenhum registro encontrado." }: Props<T>) {
   if (rows.length === 0) {
     return <EmptyState title={emptyMessage} />;
@@ -23,14 +23,14 @@ export function DataTable<T>({ columns, rows, rowKey, emptyMessage = "Nenhum reg
 
   return (
     <div className="overflow-x-auto">
-      <table className="w-full border-collapse">
+      <table className="w-full border-collapse text-[13px]">
         <thead>
-          <tr className="h-[34px] bg-[var(--bg-app)]">
+          <tr>
             {columns.map((col) => (
               <th
                 key={col.key}
                 scope="col"
-                className={`px-3 text-[12px] font-semibold uppercase tracking-[0.28px] text-[var(--text-secondary)] ${
+                className={`h-10 border-b border-[var(--border)] bg-[var(--bg-app)] px-4 text-[12px] font-medium text-[var(--text-secondary)] ${
                   col.align === "right" ? "text-right" : "text-left"
                 }`}
               >
@@ -41,11 +41,13 @@ export function DataTable<T>({ columns, rows, rowKey, emptyMessage = "Nenhum reg
         </thead>
         <tbody>
           {rows.map((row) => (
-            <tr key={rowKey(row)} className="h-[34px] border-b border-[var(--border)]">
+            <tr key={rowKey(row)} className="hover:bg-[var(--bg-surface-subtle)]">
               {columns.map((col) => (
                 <td
                   key={col.key}
-                  className={`px-3 text-[14px] text-[var(--text)] ${col.align === "right" ? "text-right" : "text-left"}`}
+                  className={`h-12 border-b border-[var(--border)] px-4 text-[var(--text)] whitespace-nowrap ${
+                    col.align === "right" ? "text-right" : "text-left"
+                  }`}
                 >
                   {col.render ? col.render(row) : String((row as Record<string, unknown>)[col.key] ?? "")}
                 </td>
