@@ -1,408 +1,307 @@
-# Close CRM SaaS UI — Design System
+# RTX CRM Expansão — Design System
 
-Fonte visual: arquivo Figma `Close - Sales CRM SaaS UI (Community)` (`hXiQ7QVZMU9NzGYH1VDHG8`). Este documento converte o design observado nas telas `Close - Activity - Overview`, `Close - Contacts`, `Close - Opportunity Pipeline`, `Close - New Workflow`, `Close - Integrations` e `Close - Onboarding` em regras técnicas para implementação em dashboard com Next.js, React, TypeScript, Tailwind CSS 4 e Radix UI.
+**Fonte de verdade visual do projeto.** Descreve o sistema **como ele está implementado**, não uma intenção de design. Cada valor aqui foi extraído do código em `src/styles/tokens.css` e `components/`, e pode ser verificado lá.
 
-Este design system é mais adequado para dashboard do que o arquivo Attio anterior, porque já contém telas reais de CRM/SaaS: navegação lateral, busca global, cabeçalhos de página, filtros, cards de métricas, tabelas, kanban de oportunidades, menus flutuantes, badges e fluxos de workflow.
+Substitui e consolida três documentos que se contradiziam:
+
+| Documento | Situação |
+|---|---|
+| `docs/design-system.md` (Close CRM SaaS UI) | **Revogado.** Arquivado em `_archive/design-system-close-crm.md`. Descrevia botões pill, cantos arredondados e sombras — todos abandonados no checkpoint de 03/07/2026. |
+| `docs/design/ui-direcao-visual.md` | **Vigente como registro histórico** do checkpoint aprovado. Suas decisões estão absorvidas aqui. |
+| `src/styles/tokens.css` | **Fonte técnica.** Este documento descreve o que aquele arquivo define. |
+
+Stack: Next.js 16 (App Router) + React 19 + TypeScript + Tailwind CSS 4 + Radix UI.
+
+---
 
 ## 1. Princípio visual
 
-A interface segue um padrão SaaS operacional, denso e funcional. A estética é minimalista, com alto contraste entre sidebar escura e área de trabalho clara. O objetivo não é criar uma landing page premium, mas sim uma aplicação de CRM eficiente, com hierarquia clara, muitos dados em tela e baixa ornamentação visual.
+Sistema corporativo **robusto e denso**, na linhagem Salesforce / Oracle NetSuite. É uma ferramenta de trabalho para a diretoria de uma holding financeira, não um produto de consumo.
 
-A interface deve parecer um produto B2B maduro: limpa, objetiva, com bordas finas, tipografia compacta, cards discretos e ações visíveis apenas quando necessário. Evite gradientes, glassmorphism, sombras pesadas, cores saturadas sem função e componentes grandes demais.
+O requisito de percepção é explícito e inegociável: **não pode parecer "feito por IA"**. Isso significa, na prática, ausência de todos os sinais que hoje denunciam interface gerada — gradientes, glassmorphism, sombras decorativas, cantos amigáveis, emojis, badges coloridos espalhados, ilustrações genéricas, muito respiro vertical.
 
-## 2. Paleta de cores
+A separação entre elementos é feita **exclusivamente por borda hairline de 1px e por divisórias**. Nunca por elevação.
 
-### Superfícies claras
+Muita informação em tela, hierarquia por peso tipográfico e por contraste de superfície — não por tamanho e cor.
 
-Use `#F9F9F9` como fundo principal da aplicação. É o fundo observado no conteúdo das telas Activity Overview, Contacts e Opportunity Pipeline.
+## 2. As duas travas invioláveis
 
-Use `#FFFFFF` para topbar, page header, cards, tabela, dropdowns e botões.
-
-Use `#F1F1F1` para campos de busca, linhas de tabela suaves e superfícies de controle.
-
-Use `#F2F2F2` para separadores de seções no cabeçalho.
-
-Use `#E5F3FF` para cabeçalhos de pipeline/kanban ou áreas selecionadas com fundo azul suave.
-
-### Sidebar escura
-
-Use `#191919` para o fundo principal da navegação lateral.
-
-Use `#000000` para o bloco superior da sidebar, onde fica o usuário/conta.
-
-Use `#2E2E2E` para item ativo da sidebar.
-
-Use `#474747` para divisórias internas da sidebar.
-
-Use `#C6C6C6` para itens principais inativos da sidebar.
-
-Use `#919191` para submenus, footer da sidebar e textos secundários.
-
-Use `#FFFFFF` para item ativo ou textos principais sobre fundo escuro.
-
-### Texto
-
-Use `#2E2E2E` para títulos, labels principais, cabeçalhos de tabela e ações importantes.
-
-Use `#5E5E5E` para textos secundários, descrições, labels de cards e valores auxiliares.
-
-Use `#767676` para placeholders e itens de menu menos destacados.
-
-Use `#9095A1` para metadados suaves, como contagem de registros e links secundários.
-
-### Acentos
-
-Use `#3780B7` como cor primária de dados, links, nomes clicáveis e valores de métricas.
-
-Use `#FBCC09` para badges de pipeline, como `CONTRACT SENT`.
-
-Use verde apenas para status positivo pontual. Use vermelho apenas para ações destrutivas, como delete.
-
-## 3. Tipografia
-
-A família tipográfica é `Inter`.
-
-A interface usa poucos tamanhos e muitos pesos. Não invente uma escala extensa.
-
-### Escala principal
-
-| Uso | Tamanho | Peso | Cor | Observação |
-|---|---:|---:|---|---|
-| Título de página | 24px | 700 | `#2E2E2E` | Ex.: Activity Overview, Contacts |
-| Título de card lateral | 20px | 700 | `#2E2E2E` | Ex.: Leaderboard |
-| Valor de métrica | 24px | 700 | `#3780B7` | Ex.: 2, 0, 3, $0 |
-| Texto padrão | 14px | 400/500 | `#2E2E2E` | Usado em filtros, tabela e menus |
-| Label de card | 14px | 600 | `#2E2E2E` | Ex.: Created Leads |
-| Texto secundário | 12px | 500 | `#5E5E5E` | Subnote em uppercase |
-| Label uppercase | 12px | 600 | `#5E5E5E` | Pipeline/header/metadata |
-| Conta sidebar | 14px | 500 | `#E2E2E2` | Nome do usuário |
-| Empresa sidebar | 12px | 400 | `#FFFFFF` | Ex.: saas |
-
-### Regras tipográficas
-
-Títulos de página usam 24px, peso 700, sem letter-spacing especial.
-
-A maioria dos textos de UI usa 14px. Use 16px apenas quando houver real necessidade em conteúdo principal; a tela original é compacta.
-
-Metadados e sublabels usam 12px, frequentemente uppercase, com letter-spacing entre `0.24px` e `0.48px`.
-
-Links de entidade, como nome de contato, lead ou oportunidade, usam `#3780B7` com peso 500 ou 600.
-
-## 4. Layout
-
-### Estrutura desktop expandida
-
-A largura de referência do Figma é 1440px.
-
-A sidebar expandida tem 256px.
-
-O conteúdo principal ocupa 1184px.
-
-A topbar tem 58px de altura aproximada.
-
-O cabeçalho de página usa aproximadamente 88px a 89px.
-
-A linha de filtros usa 32px.
-
-A área de dados começa imediatamente após o cabeçalho e filtros, sem respiro excessivo.
-
-### Estrutura desktop colapsada
-
-A sidebar colapsada tem 68px.
-
-O conteúdo principal ocupa 1372px.
-
-Esse modo aparece na tela Opportunity Pipeline e New Workflow. Use o modo colapsado quando o dashboard precisar de mais área horizontal, como kanban, builder de workflow ou tabelas amplas.
-
-### Densidade visual
-
-O sistema é denso. Não use espaçamentos de landing page. Os blocos devem ficar próximos e alinhados.
-
-Os espaçamentos mais recorrentes são 4px, 8px, 12px, 16px, 18px, 20px, 24px, 28px e 32px.
-
-Cards de métricas usam largura de 178px, altura de 160px, padding de 20px vertical e 16px horizontal.
-
-A tabela usa linhas de 34px, cabeçalho de 34px e divisórias muito claras.
-
-## 5. Sidebar
-
-A sidebar é um componente central do design.
-
-### Sidebar expandida
-
-Largura: 256px.
-
-Fundo: `#191919`.
-
-Topo de conta: 57px de altura, fundo preto, padding lateral de 16px/26px.
-
-Avatar: 34px, circular.
-
-Itens principais: altura 34px, padding horizontal 12px, gap 8px, ícone 20px, texto 14px medium.
-
-Item ativo: fundo `#2E2E2E`, border-radius 999px, texto branco.
-
-Submenus: altura 24px, texto 12px ou 14px, cor `#919191`; item ativo pode usar branco.
-
-Divisórias internas: `#474747`.
-
-### Sidebar colapsada
-
-Largura: 68px.
-
-Ícones centralizados.
-
-Item ativo: cápsula escura de 44px x 34px ou similar.
-
-Use sidebar colapsada para telas de pipeline, workflow builder e telas com canvas amplo.
-
-## 6. Topbar
-
-A topbar contém busca global à esquerda e ações de comunicação/ajuda à direita.
-
-Altura da área: 58px.
-
-Fundo: branco.
-
-Borda inferior: `1px solid #E2E2E2`.
-
-Searchbox padrão: 534px de largura, 42px de altura, radius 8px.
-
-Na tela Activity/Contacts, o searchbox usa fundo `#F1F1F1` sem borda visível.
-
-Na tela Pipeline, o searchbox pode usar fundo branco com borda `#E2E2E2`, principalmente quando há dropdown aberto.
-
-Placeholder: 14px regular, `#767676`.
-
-Ícones: 20px.
-
-## 7. Page header
-
-O page header fica abaixo da topbar e acima dos filtros/dados.
-
-Fundo: branco.
-
-Borda superior e inferior: `#F2F2F2`.
-
-Padding horizontal: 20px a 24px.
-
-Título: 24px bold, `#2E2E2E`.
-
-Títulos com dropdown usam ícone de seta 24px ao lado.
-
-Ações à direita usam botões pill, ícones ou grupos separados por divider vertical.
-
-## 8. Filtros e actions row
-
-Altura aproximada: 32px.
-
-Ícones: 20px.
-
-Texto: 14px medium, `#2E2E2E`.
-
-Use `letter-spacing: 0.28px` em filtros com dropdown.
-
-Dividers verticais usam `#E2E2E2` ou `#F1F1F1`.
-
-Filtros devem parecer controles leves, não botões pesados.
-
-## 9. Botões
-
-### Botão secundário padrão
-
-Altura: 32px.
-
-Fundo: branco.
-
-Borda: `#E2E2E2`.
-
-Radius: 999px.
-
-Sombra: `0 4px 2px rgba(226,226,226,0.2)`.
-
-Texto: 14px medium, `#2E2E2E`.
-
-### Botão de ícone
-
-Altura/largura: 32px.
-
-Fundo: branco.
-
-Borda: `#E2E2E2`.
-
-Radius: 999px.
-
-Ícone: 20px.
-
-### Botão primário
-
-O arquivo Figma usa poucos botões primários explícitos. Quando necessário, use `#3780B7` com texto branco, mantendo altura 32px e radius 999px.
-
-Não use botões grandes de 44px ou 48px dentro do dashboard, salvo onboarding.
-
-## 10. Cards
-
-### Metric card
-
-Usado na tela Activity Overview.
-
-Dimensão: 178px x 160px.
-
-Fundo: branco.
-
-Borda: `1px solid #E2E2E2`.
-
-Radius: 4px.
-
-Padding: 20px 16px.
-
-Valor: 24px bold, `#3780B7`.
-
-Label: 14px semibold, `#2E2E2E`.
-
-Subnote: 12px medium uppercase, `#5E5E5E`.
-
-### Leaderboard card
-
-Largura: 328px.
-
-Fundo: branco.
-
-Borda: `#E2E2E2`.
-
-Radius: 4px.
-
-Padding: 20px 24px.
-
-Título: 20px bold.
-
-Área de placeholder pode ter ilustração ou estado vazio.
-
-### Opportunity card
-
-Usado no pipeline.
-
-Largura: 336px.
-
-Fundo: branco.
-
-Borda: `#E2E2E2`.
-
-Radius: 8px.
-
-Sombra: `0 4px 4px rgba(0,0,0,0.04)`.
-
-Padding vertical: 16px.
-
-Título do lead: 14px semibold, `#3780B7`.
-
-Divider interno: `#E2E2E2`.
-
-Avatar: 34px.
-
-Valor: 14px semibold, `#2E2E2E`.
-
-Probabilidade/data: 14px medium, `#5E5E5E`.
-
-## 11. Tabelas
-
-A tabela Contacts é uma referência direta para telas de listagem.
-
-Fundo geral: branco.
-
-Header: `#F9F9F9`.
-
-Altura de header: 34px.
-
-Altura de linha: 34px.
-
-Bordas horizontais: `#F1F1F1`.
-
-Bordas verticais: `#F1F1F1`.
-
-Header text: 14px bold, `#2E2E2E`.
-
-Cell text: 14px medium, `#2E2E2E`.
-
-Links de entidade: 14px medium, `#3780B7`.
-
-Colunas estreitas de ação/ícone devem ter 42px de largura.
-
-Coluna principal `Name` no Figma: aproximadamente 411px.
-
-Coluna `Title`: aproximadamente 347px.
-
-Coluna `Lead`: flexível, aproximadamente 342px.
-
-## 12. Dropdowns e menus
-
-Dropdowns usam fundo branco, borda `#E2E2E2`, radius 8px e sombra `0 4px 8px rgba(0,0,0,0.12)`.
-
-Itens internos usam altura de 20px a 36px, dependendo do menu.
-
-Menus contextuais pequenos, como `more menu`, usam padding vertical de 10px, gap de 10px e itens com ícone 20px + texto 14px.
-
-Dropdown de busca grande pode ter largura de 536px e itens de 36px.
-
-Use Radix Select para selects e filtros. Como o stack informado não lista Radix Dropdown Menu, não adicione nova dependência sem autorização. Para menus de ações, implemente um componente local simples ou use Dialog/Select conforme o caso.
-
-## 13. Badges
-
-Badges de pipeline usam fundo `#FBCC09`, texto `#2E2E2E`, uppercase, 12px semibold, radius 16px/999px e altura aproximada de 22px.
-
-Use badges apenas para status de pipeline, fases e estados curtos. Não use para navegação.
-
-## 14. Ícones
-
-O design usa estilo Tabler Icons e Remix Icons.
-
-Tamanhos principais:
-
-- 16px para ícones de tabela, subações e linhas compactas.
-- 20px para sidebar, filtros, busca e ações principais.
-- 24px para setas/dropdowns em cabeçalhos e selects.
-
-Recomendação técnica: usar `lucide-react` apenas se o projeto já tiver instalado. Caso contrário, usar SVG inline ou componentes próprios. Não instalar biblioteca nova sem necessidade.
-
-## 15. Responsividade
-
-O arquivo Figma é desktop-first. Para implementação web real:
-
-- Acima de 1280px: sidebar expandida ou colapsada conforme tela.
-- Entre 1024px e 1279px: usar sidebar colapsada quando houver tabela/kanban.
-- Abaixo de 1024px: transformar sidebar em drawer via Radix Dialog.
-- Cards de métricas devem quebrar em grid responsivo.
-- Tabelas devem permitir overflow horizontal.
-- Kanban deve permitir scroll horizontal com colunas de largura fixa.
-
-## 16. Do / Don't
-
-Faça:
-
-- Use Inter.
-- Use área principal `#F9F9F9`.
-- Use sidebar escura `#191919`.
-- Use bordas finas e claras.
-- Use altura compacta em tabela e controles.
-- Use `#3780B7` para links e métricas.
-- Use radius 4px para metric cards e 8px para opportunity cards/dropdowns.
-
-Não faça:
-
-- Não usar gradientes.
-- Não usar sombras fortes nos cards principais.
-- Não usar componentes grandes tipo landing page.
-- Não usar azul em excesso; azul é acento, não fundo principal.
-- Não substituir a sidebar escura por navegação clara.
-- Não aumentar a altura das linhas da tabela sem necessidade.
-
-## 17. Arquivos relacionados
-
-Use este documento com:
-
-```txt
-/src/styles/tokens.css
-/docs/dashboard-spec.md
+```css
+--radius: 0px;
+--shadow: none;
 ```
 
-O `tokens.css` é a fonte técnica de verdade para cores, tipografia, espaçamentos, bordas, radius e sombras. O `dashboard-spec.md` descreve como montar as telas e componentes no projeto.
+E, no `@layer base` do `tokens.css`, a trava global:
+
+```css
+* { border-radius: 0 !important; box-shadow: none !important; }
+```
+
+**Leia isto antes de tentar qualquer mudança de arredondamento ou elevação:** esse seletor universal com `!important` anula silenciosamente qualquer `border-radius` ou `box-shadow` declarado em qualquer componente, biblioteca ou inline style. Não gera erro, não gera aviso — o estilo simplesmente não aparece.
+
+É intencional: garante que nenhum componente de terceiros (Radix, um snippet copiado, um componente novo escrito às pressas) reintroduza o visual arredondado por descuido. Se algum dia a direção visual mudar, **essa linha é o primeiro lugar a mexer** — antes dela, nenhuma outra alteração de radius/sombra terá efeito.
+
+## 3. Cor
+
+### 3.1 Regra de consumo
+
+Componentes consomem **somente variáveis semânticas**: `var(--bg-app)`, `var(--bg-surface)`, `var(--text)`, `var(--border)`, `var(--accent)` e afins.
+
+**Hex literal é proibido no código de UI.** A única exceção documentada é o HTML de e-mail (`lib/email/weekly-digest-html.ts`), porque clientes de e-mail não suportam custom properties.
+
+O motivo não é estético: os três temas trocam de valor por `[data-theme]`, então um hex literal fica preso a um tema e quebra nos outros dois.
+
+### 3.2 Paleta bruta
+
+| Token | Valor | Papel |
+|---|---|---|
+| `--eerie` | `#1b1b1b` | Preto institucional. Substituiu o `#191919` do Close CRM. |
+| `--accent-blue` | `#3780b7` | Acento único do sistema. |
+
+### 3.3 Os três temas
+
+O tema vive em `[data-theme]` no `<html>`, persistido por cookie (SSR sem flash). Trocável pelo menu da conta na sidebar.
+
+| Variável | `light` (padrão) | `inverted` | `dark` |
+|---|---|---|---|
+| `--bg-app` | `#f7f7f7` | `#1b1b1b` | `#1b1b1b` |
+| `--bg-surface` | `#ffffff` | `#212121` | `#212121` |
+| `--bg-surface-raised` | `#ffffff` | `#242424` | `#242424` |
+| `--bg-control` | `#f1f1f1` | `#2a2a2a` | `#2a2a2a` |
+| `--bg-sidebar` | `#1b1b1b` | `#ffffff` | `#1b1b1b` |
+| `--bg-sidebar-top` | `#000000` | `#f1f1f1` | `#000000` |
+| `--bg-sidebar-active` | `#2e2e2e` | `#e8e8e8` | `#2e2e2e` |
+| `--text` | `#2e2e2e` | `#ececec` | `#ececec` |
+| `--text-secondary` | `#5e5e5e` | `#b0b0b0` | `#b0b0b0` |
+| `--text-muted` | `#8a8a8a` | `#8a8a8a` | `#8a8a8a` |
+| `--text-inverse` | `#ffffff` | `#1b1b1b` | `#1b1b1b` |
+| `--text-sidebar` | `#c6c6c6` | `#4a4a4a` | `#c6c6c6` |
+| `--text-sidebar-muted` | `#919191` | `#767676` | `#919191` |
+| `--text-sidebar-active` | `#ffffff` | `#1b1b1b` | `#ffffff` |
+| `--border` | `#e2e2e2` | `#333333` | `#333333` |
+| `--border-strong` | `#cfcfcf` | `#454545` | `#454545` |
+| `--border-sidebar` | `#3a3a3a` | `#e2e2e2` | `#3a3a3a` |
+| `--accent` | `#3780b7` | `#5f9fd0` | `#5f9fd0` |
+| `--accent-hover` | `#2f6f9f` | `#7db4dd` | `#7db4dd` |
+| `--danger` | `#b3261e` | `#e5484d` | `#e5484d` |
+| `--success` | `#1e7d32` | `#46a758` | `#46a758` |
+| `--warning` | `#b58900` | `#d4b106` | `#d4b106` |
+
+O acento clareia nos temas escuros (`#3780b7` → `#5f9fd0`) porque o azul original não atinge contraste suficiente sobre `#212121`.
+
+### 3.4 Disciplina de cor
+
+O sistema é **monocromático com um acento**. Cor tem função, nunca decoração.
+
+- `--accent`: valores de métrica, links de entidade, estado ativo, foco.
+- `--success` / `--warning` / `--danger`: **exclusivamente semáforo e status funcional**. Verde não significa "bonito", significa "no ritmo".
+- Nenhuma outra cor entra no sistema sem passar por token.
+
+**Badge colorido só existe dentro de `Chip` ou `SemaforoChip`.** Fora deles, nada colorido — essa regra é o que impede o dashboard de virar um mosaico.
+
+## 4. Tipografia
+
+Família única: **Inter** (`--font-sans`, com fallback de sistema).
+
+| Token | Valor | Uso |
+|---|---|---|
+| `--text-xs` | 10px | "Em breve" na navegação |
+| `--text-sm` | 12px | Labels uppercase, metadados, hints |
+| `--text-md` | 14px | **Padrão de toda a UI** |
+| `--text-lg` | 16px | Título de painel |
+| `--text-xl` | 20px | Raro |
+| `--text-2xl` | 24px | Número de KPI, título de página |
+
+Pesos: `400` regular · `500` medium · `600` semibold · `700` bold.
+
+Letter-spacing: `--tracking-md: 0.28px` e `--tracking-lg: 0.48px`, aplicados **apenas em labels uppercase**.
+
+**Padrão de label:** 12px, `font-semibold`, `uppercase`, `tracking-[0.28px]`, cor `--text-secondary`. Aparece em `Field`, `StatRow`, cabeçalho de `DataTable` e seletores de filtro. É a assinatura tipográfica do sistema — reutilize em vez de inventar variação.
+
+A escala é curta de propósito. Hierarquia se faz com **peso e cor**, não com mais tamanhos.
+
+## 5. Espaçamento e medidas
+
+```
+--space-1: 4px   --space-2: 8px   --space-3: 12px  --space-4: 16px
+--space-5: 20px  --space-6: 24px  --space-8: 32px  --space-10: 40px  --space-12: 48px
+```
+
+| Medida | Token | Valor |
+|---|---|---|
+| Sidebar expandida | `--layout-sidebar-expanded` | 256px |
+| Sidebar colapsada | `--layout-sidebar-collapsed` | 68px |
+| Topbar | `--layout-topbar-height` | 58px |
+| Page header | `--layout-page-header-height` | 88px |
+| Linha de filtros | `--layout-filter-height` | 32px |
+| Linha de tabela | `--layout-table-row-height` | 34px |
+| Altura de controle | `--size-control-height` | 32px |
+| Altura de input | `--size-input-height` | 36px |
+| Ícone pequeno / médio | `--size-icon-sm` / `--size-icon-md` | 16px / 20px |
+| Avatar | `--size-avatar` | 34px |
+
+**Densidade é requisito, não preferência.** Linha de tabela de 34px e controle de 32px existem para caber muita informação sem rolagem. Não aumente "para respirar" — respiro aqui lê como produto de consumo, que é exatamente o que o sistema não pode parecer.
+
+## 6. Shell da aplicação
+
+```
+┌──────────┬──────────────────────────────────────────┐
+│ conta    │ topbar — busca global (58px)             │
+│ (57px)   ├──────────────────────────────────────────┤
+├──────────┤                                          │
+│          │  main                                    │
+│ nav      │  bg-app + dot-grid                       │
+│ 256px    │                                          │
+│          │  (páginas: flex-col gap-4)               │
+├──────────┤                                          │
+│ Sair     │                                          │
+└──────────┴──────────────────────────────────────────┘
+```
+
+Implementado em `app/(dashboard)/layout.tsx`: `flex min-h-screen`, sidebar `sticky top-0 h-screen`, conteúdo `flex-1 min-w-0`.
+
+**Sidebar** (`components/dashboard/sidebar.tsx`)
+- 256px fixos, fundo `--bg-sidebar`, `print:hidden`.
+- Bloco de conta: 57px, fundo `--bg-sidebar-top`, abre menu com troca de tema.
+- Itens: 34px de altura, `px-4`, 14px medium, sem ícone.
+- Ativo: fundo `--bg-sidebar-active` + texto `--text-sidebar-active`. Casa também as subrotas (`pathname.startsWith(href + "/")`).
+- Item desabilitado: `--text-sidebar-muted`, `cursor-not-allowed`, sufixo "Em breve" em 10px uppercase.
+- Rodapé: "Sair" acima de borda `--border-sidebar`.
+- **Filtro por papel:** `navItemsForRole(role)` esconde itens marcados com `roles`. É conveniência de navegação — o guard da página e a RLS continuam sendo a barreira real de acesso.
+
+**Topbar** (`components/dashboard/topbar.tsx`)
+- 58px, fundo `--bg-surface`, borda inferior `--border`, `print:hidden`.
+- Busca global de 42px, `max-w-[420px]`, fundo `--bg-control` (hoje desabilitada).
+
+**Dot-grid**
+```css
+.bg-dot-grid {
+  background-image: radial-gradient(circle, var(--dot-grid-color) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+```
+Aplicado **só no `<main>`**. Nunca sobre card, painel ou tabela. Opacidade deliberadamente no limite da percepção (8% no claro, 7% no escuro): dá textura de canvas sem virar padrão decorativo.
+
+## 7. Componentes
+
+Oito primitivos em `components/ui/`. **Antes de escrever um componente novo, verifique se um destes resolve** — a consistência do sistema vem de reusá-los, não de variá-los.
+
+### `Panel`
+Contêiner padrão de seção. Fundo `--bg-surface`, borda `--border`. Cabeçalho opcional de 48px (`h-12`) com título 16px semibold e slot `actions` à direita, separado por borda inferior. Corpo com `p-5`.
+
+### `StatRow`
+Faixa horizontal de números grandes divididos por linhas verticais (`divide-x`). Cada item: valor 24px bold (`--accent` quando `accent: true`, senão `--text`), label 14px semibold, sublabel opcional 12px uppercase. `min-w-[140px]` por item e scroll horizontal no contêiner.
+
+É o componente de KPI do sistema — **não crie "cards de métrica"**; a linguagem é a faixa dividida.
+
+### `DataTable<T>`
+Tabela densa genérica. Cabeçalho 34px com fundo `--bg-app` e texto 12px semibold uppercase; linhas 34px com borda inferior `--border`; células 14px. Colunas declaram `align: "left" | "right"` (dinheiro e número sempre à direita) e um `render` opcional que devolve `ReactNode` — é assim que ações e chips entram na tabela.
+
+**Já renderiza `EmptyState` sozinha** quando `rows` está vazio; passe `emptyMessage`. Não envolva a tabela num condicional de vazio.
+
+### `Chip`
+Único lugar onde badge colorido é permitido. Altura 22px, borda 1px, fundo transparente, texto 12px semibold uppercase com tracking. Tons: `neutral`, `accent`, `success`, `warning`, `danger` — todos só borda + texto, nunca preenchimento sólido.
+
+### `SemaforoChip`
+Aplica a semântica de negócio sobre o `Chip`: `green → "No ritmo"`, `yellow → "Atenção"`, `red → "Crítico"`. Use este, nunca um `Chip` cru, para semáforo — assim o rótulo não diverge entre telas.
+
+### `Button`
+Retangular, sem pill. `sm` = 28px (`h-7`, 12px) · `md` = 32px (`h-8`, 14px). Variantes: `primary` (fundo `--accent`), `secondary` (padrão — fundo `--bg-surface`, borda `--border-strong`), `ghost`, `danger` (texto e borda `--danger`, fundo transparente). Foco visível por `outline` de 2px em `--accent`.
+
+### `Field` / `Input` / `Textarea`
+`Field` provê o label uppercase e o hint. `Input` tem 36px (`h-9`), borda `--border-strong`, fundo `--bg-surface`. `Textarea` tem `min-h-[80px]` e a mesma linguagem.
+
+### `EmptyState`
+Título 14px medium em `--text-secondary` e descrição opcional 12px em `--text-muted`, centralizados com `py-10`. **É também o estado de erro do sistema** — leitura que falha renderiza `EmptyState`, nunca tela quebrada.
+
+### Diálogos
+Radix Dialog. Overlay `bg-black/50`; conteúdo centrado (`fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2`), fundo `--bg-surface`, borda `--border-strong`, `p-6`.
+
+Largura acompanha o conteúdo, sempre com `max-w-[95vw]`: **420–480px** para confirmação e formulário curto, **560px** para formulário padrão, **720–760px** para formulário largo ou lote. Formulário longo acrescenta `max-h-[85vh] overflow-y-auto`.
+
+Título 16px semibold; `Dialog.Description` obrigatório (`sr-only` quando não houver texto visível). Fecha no sucesso da action ajustando estado durante o render, sem `useEffect`.
+
+### Select
+Não há primitivo. Use `<select>` nativo com a classe compartilhada:
+```
+h-8 px-3 bg-[var(--bg-surface)] border border-[var(--border-strong)] text-[14px]
+focus:outline-none focus-visible:outline-2 focus-visible:outline-[var(--accent)]
+focus-visible:-outline-offset-1
+```
+
+### Links
+Texto acentuado: `text-[var(--accent)] hover:underline`. **Nunca `<Button>` dentro de `<Link>`** — é HTML inválido (botão dentro de âncora).
+
+## 8. Gráficos
+
+Sem biblioteca de gráfico. `package.json` não tem nenhuma, e não deve ganhar.
+
+Gráficos são **SVG inline** (referência: `app/(dashboard)/financial/aum-chart.tsx`):
+- `viewBox` fixo + classe responsiva (`w-full h-[220px] min-w-[560px]`) dentro de contêiner com `overflow-x-auto`.
+- Cor por `var(--...)` direto no atributo de apresentação (`fill="var(--accent)"`) — funciona porque o SVG é inline no HTML.
+- Barras retas, linha de base em `--border-strong`, rótulos 11px em `--text-secondary`.
+- `role="img"` + `aria-label` descrevendo a série **com o valor**, já que o desenho é inacessível a leitor de tela.
+- Guardas obrigatórias para série vazia e para máximo zero (divisão por zero).
+
+## 9. Idioma e formatação
+
+Interface **inteiramente em pt-BR**; banco em inglês/snake_case.
+
+```ts
+new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" })
+new Intl.NumberFormat("pt-BR", { style: "percent", minimumFractionDigits: 2, maximumFractionDigits: 2 })
+```
+
+Valor ausente exibe `—` (travessão), nunca "N/A", "null" ou vazio.
+
+Datas nunca passam por `new Date(stringDeData)` — o parse ISO assume UTC e desloca o dia. Use `formatDateBR` (`lib/format.ts`), que fatia a string, ou o constructor numérico.
+
+Entrada numérica digitada passa por `parseNumberBR` (`lib/format-number.ts`), que aceita `1.234,56` e também `5000.50`.
+
+## 10. Impressão
+
+Views de impressão (`/reports/print`, `/governanca/print`) reusam as telas com o shell escondido: sidebar e topbar carregam `print:hidden`. Não existe folha de estilo de impressão separada.
+
+## 11. Acessibilidade
+
+- Foco sempre visível: `focus-visible:outline-2 outline-[var(--accent)] -outline-offset-1`. Não remova sem substituir.
+- Contraste é o motivo de `--accent` clarear nos temas escuros.
+- Tabela usa `<th scope="col">`.
+- Gráfico SVG carrega `role="img"` + `aria-label`.
+- Diálogo Radix exige `Dialog.Title` e `Dialog.Description`.
+
+## 12. Faça / Não faça
+
+**Faça**
+- Consuma apenas variáveis semânticas.
+- Reuse os oito primitivos antes de criar o nono.
+- Mantenha a densidade: 34px de linha, 32px de controle.
+- Deixe `DataTable` cuidar do estado vazio.
+- Alinhe número e dinheiro à direita.
+- Trate `.error` de leitura como `EmptyState`.
+
+**Não faça**
+- Hex literal em UI (exceção: HTML de e-mail).
+- Radius, sombra, gradiente, glassmorphism, emoji.
+- Badge colorido fora de `Chip` / `SemaforoChip`.
+- Card de métrica — a linguagem é `StatRow`.
+- Dependência nova de UI ou de gráfico.
+- Aumentar espaçamento "para respirar".
+- `<Button>` dentro de `<Link>`.
+
+## 13. Processo
+
+Antes de construir **qualquer layout ou tela nova**, pare e alinhe com o Kaio — ele fornece instruções e modelos de referência. É portão obrigatório, não etapa opcional. Lógica, dados e arquitetura seguem com autonomia; o visual é onde ele mantém controle e revisão.
+
+Toda tela nova é comparada com `docs/design/referencias/` antes de ser dada como pronta.
+
+## 14. Arquivos relacionados
+
+```txt
+src/styles/tokens.css              fonte técnica dos tokens
+docs/design/ui-direcao-visual.md   registro do checkpoint de 03/07/2026
+docs/design/referencias/           capturas de referência visual
+docs/design/previews/              screenshots das telas entregues
+docs/dashboard-spec.md             composição de telas (anterior ao checkpoint; onde conflitar, este documento vence)
+_archive/design-system-close-crm.md  design system revogado
+```
