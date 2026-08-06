@@ -1,45 +1,67 @@
 "use client";
 
+import { LogOut, PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useState } from "react";
 import { signOut } from "@/app/login/actions";
 import type { RoleName } from "@/lib/auth/session";
-import { AccountMenu } from "./account-menu";
 import { navItemsForRole } from "./nav-items";
-
-const ROLE_LABELS: Record<string, string> = {
-  admin: "Administrador",
-  direction: "Diretoria",
-  executive: "Executivo",
-};
 
 type Props = {
   profileName: string;
   profileRole: RoleName;
 };
 
-export function Sidebar({ profileName, profileRole }: Props) {
+export function Sidebar({ profileRole }: Props) {
   const pathname = usePathname();
+  const [expanded, setExpanded] = useState(false);
   const navItems = navItemsForRole(profileRole);
 
+  const itemBaseClass =
+    "relative flex h-11 items-center gap-[14px] text-[14px] focus-visible:outline-2 focus-visible:outline-[var(--focus-shell)] focus-visible:-outline-offset-1";
+  const itemLayoutClass = expanded ? "px-[18px]" : "justify-center px-0";
+
   return (
-    <aside className="w-[256px] shrink-0 h-screen sticky top-0 flex flex-col bg-[var(--bg-sidebar)] print:hidden">
-      <div className="h-[57px] shrink-0 bg-[var(--bg-sidebar-top)]">
-        <AccountMenu
-          profileName={profileName}
-          profileRoleLabel={ROLE_LABELS[profileRole] ?? profileRole}
-        />
+    <aside
+      className={`fixed top-[52px] bottom-0 left-0 z-30 flex flex-col overflow-hidden border-r border-[var(--border-shell)] bg-[var(--bg-sidebar)] transition-[width] duration-150 print:hidden ${
+        expanded ? "w-[240px]" : "w-[50px]"
+      }`}
+    >
+      <div
+        className={`flex h-11 shrink-0 items-center border-b border-[var(--border-shell)] ${
+          expanded ? "justify-end px-[10px]" : "justify-center px-0"
+        }`}
+      >
+        <button
+          type="button"
+          onClick={() => setExpanded((v) => !v)}
+          title={expanded ? "Recolher menu" : "Expandir menu"}
+          className="flex h-8 w-8 items-center justify-center text-[var(--text-sidebar)] hover:bg-[var(--bg-sidebar-active)] hover:text-[var(--text-sidebar-active)] focus-visible:outline-2 focus-visible:outline-[var(--focus-shell)] focus-visible:-outline-offset-1"
+        >
+          {expanded ? <PanelLeftClose size={18} aria-hidden="true" /> : <PanelLeftOpen size={18} aria-hidden="true" />}
+        </button>
       </div>
 
       <nav className="flex-1 overflow-y-auto py-2">
         <ul>
           {navItems.map((item) => {
+            const Icon = item.icon;
+
             if (!item.enabled) {
               return (
                 <li key={item.href}>
-                  <span className="flex items-center h-[34px] px-4 text-[14px] font-medium text-[var(--text-sidebar-muted)] cursor-not-allowed">
-                    {item.label}
-                    <span className="text-[10px] uppercase ml-auto">Em breve</span>
+                  <span
+                    title={item.label}
+                    className={`${itemBaseClass} ${itemLayoutClass} cursor-not-allowed text-[var(--text-muted)]`}
+                  >
+                    <Icon size={20} aria-hidden="true" className="shrink-0" />
+                    {expanded ? (
+                      <span className="flex-1 truncate">
+                        {item.label}
+                        <span className="ml-2 text-[10px] uppercase">Em breve</span>
+                      </span>
+                    ) : null}
                   </span>
                 </li>
               );
@@ -51,13 +73,15 @@ export function Sidebar({ profileName, profileRole }: Props) {
               <li key={item.href}>
                 <Link
                   href={item.href}
-                  className={`flex items-center h-[34px] px-4 text-[14px] font-medium focus-visible:outline-2 focus-visible:outline-[var(--accent)] focus-visible:-outline-offset-1 ${
+                  title={item.label}
+                  className={`${itemBaseClass} ${itemLayoutClass} ${
                     active
-                      ? "bg-[var(--bg-sidebar-active)] text-[var(--text-sidebar-active)]"
+                      ? "bg-[var(--bg-sidebar-active)] text-[var(--text-sidebar-active)] before:absolute before:inset-y-0 before:left-0 before:w-[3px] before:bg-[var(--accent)] before:content-['']"
                       : "text-[var(--text-sidebar)] hover:bg-[var(--bg-sidebar-active)] hover:text-[var(--text-sidebar-active)]"
                   }`}
                 >
-                  {item.label}
+                  <Icon size={20} aria-hidden="true" className="shrink-0" />
+                  {expanded ? <span className="truncate">{item.label}</span> : null}
                 </Link>
               </li>
             );
@@ -65,13 +89,15 @@ export function Sidebar({ profileName, profileRole }: Props) {
         </ul>
       </nav>
 
-      <div className="border-t border-[var(--border-sidebar)] py-2">
+      <div className="border-t border-[var(--border-shell)] py-2">
         <form action={signOut}>
           <button
             type="submit"
-            className="flex items-center w-full h-[34px] px-4 text-[14px] font-medium text-[var(--text-sidebar)] hover:bg-[var(--bg-sidebar-active)] hover:text-[var(--text-sidebar-active)] focus-visible:outline-2 focus-visible:outline-[var(--accent)] focus-visible:-outline-offset-1"
+            title="Sair"
+            className={`${itemBaseClass} ${itemLayoutClass} w-full text-[var(--text-sidebar)] hover:bg-[var(--bg-sidebar-active)] hover:text-[var(--text-sidebar-active)]`}
           >
-            Sair
+            <LogOut size={20} aria-hidden="true" className="shrink-0" />
+            {expanded ? <span className="truncate">Sair</span> : null}
           </button>
         </form>
       </div>

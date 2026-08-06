@@ -50,20 +50,20 @@ export function AccountMenu({ profileName, profileRoleLabel }: Props) {
         onClick={() => setOpen((v) => !v)}
         aria-haspopup="menu"
         aria-expanded={open}
-        className="flex items-center gap-2 w-full h-full px-3 text-left focus-visible:outline-2 focus-visible:outline-[var(--accent)] focus-visible:-outline-offset-1"
+        className="flex items-center gap-2 h-full px-2 text-left text-[var(--text-shell)] hover:bg-[var(--bg-shell-hover)] focus-visible:outline-2 focus-visible:outline-[var(--focus-shell)] focus-visible:-outline-offset-1"
       >
         <span
           aria-hidden="true"
           style={{ clipPath: "circle(50%)" }}
-          className="flex items-center justify-center w-[34px] h-[34px] shrink-0 bg-[var(--bg-sidebar-active)] text-[var(--text-sidebar-active)] text-[12px] font-semibold"
+          className="flex items-center justify-center w-[32px] h-[32px] shrink-0 bg-[var(--bg-shell-hover)] text-[var(--text-shell)] text-[12px] font-semibold"
         >
           {initials(profileName)}
         </span>
-        <span className="flex-1 min-w-0">
-          <span className="block truncate text-[14px] font-medium text-[var(--text-sidebar-active)]">
+        <span className="min-w-0 hidden sm:block">
+          <span className="block truncate text-[14px] font-medium text-[var(--text-shell)]">
             {profileName}
           </span>
-          <span className="block truncate text-[12px] text-[var(--text-sidebar-muted)]">
+          <span className="block truncate text-[12px] text-[var(--text-shell-muted)]">
             {profileRoleLabel}
           </span>
         </span>
@@ -75,7 +75,7 @@ export function AccountMenu({ profileName, profileRoleLabel }: Props) {
           <div className="fixed inset-0 z-40" onClick={closeAll} aria-hidden="true" />
           <div
             role="menu"
-            className="absolute left-2 right-2 top-[calc(100%+4px)] z-50 bg-[var(--bg-surface)] border border-[var(--border-strong)]"
+            className="absolute right-0 top-[calc(100%+4px)] z-50 w-60 bg-[var(--bg-surface)] border border-[var(--border-strong)]"
           >
             {!themeOpen ? (
               <ul>

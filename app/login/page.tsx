@@ -21,7 +21,7 @@ export default function LoginPage() {
   const [state, formAction] = useActionState(signIn, INITIAL_STATE);
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-[var(--bg-app)] bg-dot-grid">
+    <div className="min-h-screen flex items-center justify-center bg-[var(--bg-app)]">
       <div className="w-[380px] bg-[var(--bg-surface)] border border-[var(--border)] p-8">
         <div className="mb-6">
           <h1 className="text-[18px] font-bold uppercase tracking-[1px] text-[var(--text)]">
