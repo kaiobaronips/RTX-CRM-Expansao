@@ -5,14 +5,12 @@ import { useFormStatus } from "react-dom";
 import * as Dialog from "@radix-ui/react-dialog";
 import { Field, Input, Textarea } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { Select } from "@/components/ui/select";
 import {
   createDecisionAction,
   updateDecisionAction,
   type DecisionActionState,
 } from "./actions";
-
-const SELECT_CLASS =
-  "h-9 w-full px-3 bg-[var(--bg-surface)] border border-[var(--border-strong)] text-[14px] focus:outline-none focus-visible:outline-2 focus-visible:outline-[var(--accent)] focus-visible:-outline-offset-1";
 
 const INITIAL_STATE: DecisionActionState = {};
 
@@ -76,15 +74,18 @@ export function DecisionDialog({ mode, weekStart, branches, people, decision }: 
       </Dialog.Trigger>
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 bg-black/50" />
-        <Dialog.Content className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[560px] max-w-[95vw] max-h-[85vh] overflow-y-auto bg-[var(--bg-surface)] border border-[var(--border-strong)] p-6">
-          <Dialog.Title className="text-[16px] font-semibold text-[var(--text)] mb-4">
-            {isEdit ? "Editar decisão" : "Nova decisão"}
-          </Dialog.Title>
-          <Dialog.Description className="sr-only">
-            Registro de decisão da semana, com responsável, próximo passo e prazo.
-          </Dialog.Description>
+        <Dialog.Content className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[560px] max-w-[95vw] border border-[var(--border-strong)] rounded-[2px] bg-[var(--bg-surface)] p-0">
+          <form action={formAction} className="flex flex-col">
+            <div className="border-b border-[var(--border)] px-5 py-4">
+              <Dialog.Title className="text-[18px] font-normal leading-6 text-[var(--text)]">
+                {isEdit ? "Editar decisão" : "Nova decisão"}
+              </Dialog.Title>
+              <Dialog.Description className="sr-only">
+                Registro de decisão da semana, com responsável, próximo passo e prazo.
+              </Dialog.Description>
+            </div>
 
-          <form action={formAction} className="flex flex-col gap-4">
+            <div className="flex flex-col gap-4 px-5 py-5 max-h-[calc(90vh-126px)] overflow-y-auto">
             <input type="hidden" name="weekStart" value={weekStart} />
             {isEdit ? <input type="hidden" name="id" value={decision!.id} /> : null}
 
@@ -99,31 +100,29 @@ export function DecisionDialog({ mode, weekStart, branches, people, decision }: 
 
             <div className="grid grid-cols-2 gap-4">
               <Field label="Praça" htmlFor="branchId">
-                <select
+                <Select
                   id="branchId"
                   name="branchId"
                   defaultValue={decision?.branch_id ?? ""}
-                  className={SELECT_CLASS}
                 >
                   <option value="">Consolidada</option>
                   {branches.map((b) => (
                     <option key={b.id} value={b.id}>{b.name}</option>
                   ))}
-                </select>
+                </Select>
               </Field>
 
               <Field label="Responsável" htmlFor="responsibleUserId">
-                <select
+                <Select
                   id="responsibleUserId"
                   name="responsibleUserId"
                   defaultValue={decision?.responsible_user_id ?? ""}
-                  className={SELECT_CLASS}
                 >
                   <option value="">—</option>
                   {people.map((p) => (
                     <option key={p.id} value={p.id}>{p.name}</option>
                   ))}
-                </select>
+                </Select>
               </Field>
 
               <Field label="Próximo passo" htmlFor="nextStep">
@@ -145,16 +144,15 @@ export function DecisionDialog({ mode, weekStart, branches, people, decision }: 
 
               {isEdit ? (
                 <Field label="Status" htmlFor="status">
-                  <select
+                  <Select
                     id="status"
                     name="status"
                     defaultValue={decision?.status ?? "open"}
-                    className={SELECT_CLASS}
                   >
                     {STATUS_OPTIONS.map((s) => (
                       <option key={s.value} value={s.value}>{s.label}</option>
                     ))}
-                  </select>
+                  </Select>
                 </Field>
               ) : null}
             </div>
@@ -162,8 +160,9 @@ export function DecisionDialog({ mode, weekStart, branches, people, decision }: 
             {state.error ? (
               <p className="text-[12px] text-[var(--danger)]">{state.error}</p>
             ) : null}
+            </div>
 
-            <div className="flex justify-end gap-2 pt-2 border-t border-[var(--border)]">
+            <div className="flex justify-end gap-2 border-t border-[var(--border)] bg-[var(--bg-surface-subtle)] px-5 py-3">
               <Dialog.Close asChild>
                 <Button type="button" variant="ghost">Cancelar</Button>
               </Dialog.Close>

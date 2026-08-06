@@ -5,11 +5,9 @@ import { useFormStatus } from "react-dom";
 import * as Dialog from "@radix-ui/react-dialog";
 import { Field, Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { Select } from "@/components/ui/select";
 import { ADVISOR_STATUS_OPTIONS, ADVISOR_COMMISSION_OPTIONS } from "./status";
 import { createAdvisor, updateAdvisor, type AdvisorFormState } from "./actions";
-
-const SELECT_CLASS =
-  "h-9 w-full px-3 bg-[var(--bg-surface)] border border-[var(--border-strong)] text-[14px] focus:outline-none focus-visible:outline-2 focus-visible:outline-[var(--accent)] focus-visible:-outline-offset-1";
 
 const INITIAL_STATE: AdvisorFormState = {};
 
@@ -82,15 +80,18 @@ export function AdvisorDialog({ branches, executives, advisor }: Props) {
       </Dialog.Trigger>
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 bg-black/50" />
-        <Dialog.Content className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[560px] max-w-[95vw] max-h-[85vh] overflow-y-auto bg-[var(--bg-surface)] border border-[var(--border-strong)] p-6">
-          <Dialog.Title className="text-[16px] font-semibold text-[var(--text)] mb-4">
-            {isEdit ? "Editar Assessor" : "Novo Assessor"}
-          </Dialog.Title>
-          <Dialog.Description className="sr-only">
-            Cadastro de assessor vinculado a uma praça e a um executivo responsável.
-          </Dialog.Description>
+        <Dialog.Content className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[560px] max-w-[95vw] border border-[var(--border-strong)] rounded-[2px] bg-[var(--bg-surface)] p-0">
+          <form action={formAction} className="flex flex-col">
+            <div className="border-b border-[var(--border)] px-5 py-4">
+              <Dialog.Title className="text-[18px] font-normal leading-6 text-[var(--text)]">
+                {isEdit ? "Editar Assessor" : "Novo Assessor"}
+              </Dialog.Title>
+              <Dialog.Description className="sr-only">
+                Cadastro de assessor vinculado a uma praça e a um executivo responsável.
+              </Dialog.Description>
+            </div>
 
-          <form action={formAction} className="flex flex-col gap-4">
+            <div className="flex flex-col gap-4 px-5 py-5 max-h-[calc(90vh-126px)] overflow-y-auto">
             {isEdit ? <input type="hidden" name="id" value={advisor!.id} /> : null}
 
             <div className="grid grid-cols-2 gap-4">
@@ -99,48 +100,45 @@ export function AdvisorDialog({ branches, executives, advisor }: Props) {
               </Field>
 
               <Field label="Praça" htmlFor="branchId">
-                <select
+                <Select
                   id="branchId"
                   name="branchId"
                   required
                   value={branchId}
                   onChange={(e) => handleBranchChange(e.target.value)}
-                  className={SELECT_CLASS}
                 >
                   <option value="" disabled>Selecione…</option>
                   {branches.map((b) => (
                     <option key={b.id} value={b.id}>{b.name}</option>
                   ))}
-                </select>
+                </Select>
               </Field>
 
               <Field label="Executivo responsável" htmlFor="executiveId">
-                <select
+                <Select
                   id="executiveId"
                   name="executiveId"
                   value={executiveId}
                   onChange={(e) => setExecutiveId(e.target.value)}
-                  className={SELECT_CLASS}
                   disabled={!branchId}
                 >
                   <option value="">— sem executivo —</option>
                   {executivesForBranch.map((e) => (
                     <option key={e.id} value={e.id}>{e.name}</option>
                   ))}
-                </select>
+                </Select>
               </Field>
 
               <Field label="Status" htmlFor="status">
-                <select
+                <Select
                   id="status"
                   name="status"
                   defaultValue={advisor?.status ?? "active"}
-                  className={SELECT_CLASS}
                 >
                   {ADVISOR_STATUS_OPTIONS.map((s) => (
                     <option key={s.value} value={s.value}>{s.label}</option>
                   ))}
-                </select>
+                </Select>
               </Field>
 
               <Field label="Data de entrada" htmlFor="onboardingStartDate">
@@ -153,25 +151,25 @@ export function AdvisorDialog({ branches, executives, advisor }: Props) {
               </Field>
 
               <Field label="Comissão" htmlFor="commissionRate">
-                <select
+                <Select
                   id="commissionRate"
                   name="commissionRate"
                   defaultValue={advisor?.commission_rate != null ? String(advisor.commission_rate) : ""}
-                  className={SELECT_CLASS}
                 >
                   <option value="">—</option>
                   {ADVISOR_COMMISSION_OPTIONS.map((c) => (
                     <option key={c.value} value={c.value}>{c.label}</option>
                   ))}
-                </select>
+                </Select>
               </Field>
             </div>
 
             {state.error ? (
               <p className="text-[12px] text-[var(--danger)]">{state.error}</p>
             ) : null}
+            </div>
 
-            <div className="flex justify-end gap-2 pt-2 border-t border-[var(--border)]">
+            <div className="flex justify-end gap-2 border-t border-[var(--border)] bg-[var(--bg-surface-subtle)] px-5 py-3">
               <Dialog.Close asChild>
                 <Button type="button" variant="ghost">Cancelar</Button>
               </Dialog.Close>

@@ -83,15 +83,18 @@ export function GoalsDialog({
       </Dialog.Trigger>
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 bg-black/50" />
-        <Dialog.Content className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[720px] max-w-[95vw] max-h-[85vh] overflow-y-auto bg-[var(--bg-surface)] border border-[var(--border-strong)] p-6">
-          <Dialog.Title className="text-[16px] font-semibold text-[var(--text)] mb-1">
-            Definir metas
-          </Dialog.Title>
-          <Dialog.Description className="text-[12px] text-[var(--text-secondary)] mb-4">
-            {dimensionLabel} — {entityName}
-          </Dialog.Description>
+        <Dialog.Content className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[720px] max-w-[95vw] border border-[var(--border-strong)] rounded-[2px] bg-[var(--bg-surface)] p-0">
+          <form action={formAction} className="flex flex-col">
+            <div className="border-b border-[var(--border)] px-5 py-4">
+              <Dialog.Title className="text-[18px] font-normal leading-6 text-[var(--text)]">
+                Definir metas
+              </Dialog.Title>
+              <Dialog.Description className="mt-1 text-[13px] text-[var(--text-secondary)]">
+                {dimensionLabel} — {entityName}
+              </Dialog.Description>
+            </div>
 
-          <form action={formAction} className="flex flex-col gap-4">
+            <div className="flex flex-col gap-4 px-5 py-5 max-h-[calc(90vh-126px)] overflow-y-auto">
             <input type="hidden" name="branchId" value={branchId} />
             <input type="hidden" name="executiveId" value={executiveId ?? ""} />
             <input type="hidden" name="advisorId" value={advisorId ?? ""} />
@@ -149,8 +152,9 @@ export function GoalsDialog({
             {state.error ? (
               <p className="text-[12px] text-[var(--danger)]">{state.error}</p>
             ) : null}
+            </div>
 
-            <div className="flex justify-end gap-2 pt-2 border-t border-[var(--border)]">
+            <div className="flex justify-end gap-2 border-t border-[var(--border)] bg-[var(--bg-surface-subtle)] px-5 py-3">
               <Dialog.Close asChild>
                 <Button type="button" variant="ghost">Cancelar</Button>
               </Dialog.Close>

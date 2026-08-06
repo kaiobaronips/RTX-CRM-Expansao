@@ -40,15 +40,18 @@ export function LoseDialog({ opportunityId, leadName }: Props) {
       </Dialog.Trigger>
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 bg-black/50" />
-        <Dialog.Content className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[420px] max-w-[95vw] bg-[var(--bg-surface)] border border-[var(--border-strong)] p-6">
-          <Dialog.Title className="text-[16px] font-semibold text-[var(--text)] mb-4">
-            Perda — {leadName}
-          </Dialog.Title>
-          <Dialog.Description className="sr-only">
-            Encerra a oportunidade como perdida, com motivo opcional.
-          </Dialog.Description>
+        <Dialog.Content className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[420px] max-w-[95vw] border border-[var(--border-strong)] rounded-[2px] bg-[var(--bg-surface)] p-0">
+          <form action={formAction} className="flex flex-col">
+            <div className="border-b border-[var(--border)] px-5 py-4">
+              <Dialog.Title className="text-[18px] font-normal leading-6 text-[var(--text)]">
+                Perda — {leadName}
+              </Dialog.Title>
+              <Dialog.Description className="sr-only">
+                Encerra a oportunidade como perdida, com motivo opcional.
+              </Dialog.Description>
+            </div>
 
-          <form action={formAction} className="flex flex-col gap-4">
+            <div className="flex flex-col gap-4 px-5 py-5">
             <input type="hidden" name="id" value={opportunityId} />
 
             <Field label="Motivo da perda" htmlFor="lostReason">
@@ -58,8 +61,9 @@ export function LoseDialog({ opportunityId, leadName }: Props) {
             {state.error ? (
               <p className="text-[12px] text-[var(--danger)]">{state.error}</p>
             ) : null}
+            </div>
 
-            <div className="flex justify-end gap-2 pt-2 border-t border-[var(--border)]">
+            <div className="flex justify-end gap-2 border-t border-[var(--border)] bg-[var(--bg-surface-subtle)] px-5 py-3">
               <Dialog.Close asChild>
                 <Button type="button" variant="ghost">Cancelar</Button>
               </Dialog.Close>

@@ -4,6 +4,7 @@ import { useActionState, useState } from "react";
 import { useFormStatus } from "react-dom";
 import * as Dialog from "@radix-ui/react-dialog";
 import { Button } from "@/components/ui/button";
+import { Select } from "@/components/ui/select";
 import { updateReturnAction, type ReturnsActionState } from "./actions";
 
 const INITIAL_STATE: ReturnsActionState = {};
@@ -46,15 +47,18 @@ export function ReturnDialog({ id, investorName, amount, disposition }: Props) {
       </Dialog.Trigger>
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 bg-black/50" />
-        <Dialog.Content className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[460px] max-w-[95vw] bg-[var(--bg-surface)] border border-[var(--border-strong)] p-6">
-          <Dialog.Title className="text-[16px] font-semibold text-[var(--text)] mb-1">
-            Editar rentabilidade
-          </Dialog.Title>
-          <Dialog.Description className="text-[13px] text-[var(--text-secondary)] mb-4">
-            {investorName}
-          </Dialog.Description>
+        <Dialog.Content className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[460px] max-w-[95vw] border border-[var(--border-strong)] rounded-[2px] bg-[var(--bg-surface)] p-0">
+          <form action={formAction} className="flex flex-col">
+            <div className="border-b border-[var(--border)] px-5 py-4">
+              <Dialog.Title className="text-[18px] font-normal leading-6 text-[var(--text)]">
+                Editar rentabilidade
+              </Dialog.Title>
+              <Dialog.Description className="mt-1 text-[13px] text-[var(--text-secondary)]">
+                {investorName}
+              </Dialog.Description>
+            </div>
 
-          <form action={formAction} className="flex flex-col gap-4">
+            <div className="flex flex-col gap-4 px-5 py-5">
             <input type="hidden" name="id" value={id} />
             <label className="flex flex-col gap-1">
               <span className="text-[12px] uppercase tracking-[0.28px] text-[var(--text-secondary)]">
@@ -72,15 +76,17 @@ export function ReturnDialog({ id, investorName, amount, disposition }: Props) {
               <span className="text-[12px] uppercase tracking-[0.28px] text-[var(--text-secondary)]">
                 Destino
               </span>
-              <select name="disposition" defaultValue={disposition} className={FIELD_CLASS}>
+              <Select name="disposition" defaultValue={disposition}>
                 <option value="paid">Paga ao cotista</option>
                 <option value="reinvested">Reinvestida no saldo</option>
-              </select>
+              </Select>
             </label>
             {state.error ? (
               <span className="text-[12px] text-[var(--danger)]">{state.error}</span>
             ) : null}
-            <div className="flex justify-end gap-2">
+            </div>
+
+            <div className="flex justify-end gap-2 border-t border-[var(--border)] bg-[var(--bg-surface-subtle)] px-5 py-3">
               <Dialog.Close asChild>
                 <Button type="button" variant="secondary">Cancelar</Button>
               </Dialog.Close>

@@ -5,10 +5,8 @@ import { useFormStatus } from "react-dom";
 import * as Dialog from "@radix-ui/react-dialog";
 import { Field, Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { Select } from "@/components/ui/select";
 import { winOpportunity, type CrmActionState } from "./actions";
-
-const SELECT_CLASS =
-  "h-9 w-full px-3 bg-[var(--bg-surface)] border border-[var(--border-strong)] text-[14px] focus:outline-none focus-visible:outline-2 focus-visible:outline-[var(--accent)] focus-visible:-outline-offset-1";
 
 const INITIAL_STATE: CrmActionState = {};
 
@@ -64,15 +62,18 @@ export function WinDialog({
       </Dialog.Trigger>
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 bg-black/50" />
-        <Dialog.Content className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[480px] max-w-[95vw] max-h-[85vh] overflow-y-auto bg-[var(--bg-surface)] border border-[var(--border-strong)] p-6">
-          <Dialog.Title className="text-[16px] font-semibold text-[var(--text)] mb-4">
-            Integralização — {leadName}
-          </Dialog.Title>
-          <Dialog.Description className="sr-only">
-            Registra o aporte do cotista e converte a oportunidade em ganha.
-          </Dialog.Description>
+        <Dialog.Content className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[480px] max-w-[95vw] border border-[var(--border-strong)] rounded-[2px] bg-[var(--bg-surface)] p-0">
+          <form action={formAction} className="flex flex-col">
+            <div className="border-b border-[var(--border)] px-5 py-4">
+              <Dialog.Title className="text-[18px] font-normal leading-6 text-[var(--text)]">
+                Integralização — {leadName}
+              </Dialog.Title>
+              <Dialog.Description className="sr-only">
+                Registra o aporte do cotista e converte a oportunidade em ganha.
+              </Dialog.Description>
+            </div>
 
-          <form action={formAction} className="flex flex-col gap-4">
+            <div className="flex flex-col gap-4 px-5 py-5">
             <input type="hidden" name="opportunityId" value={opportunityId} />
             <input type="hidden" name="branchId" value={branchId} />
 
@@ -99,33 +100,33 @@ export function WinDialog({
             </Field>
 
             <Field label="Produto" htmlFor="productId">
-              <select id="productId" name="productId" defaultValue="" className={SELECT_CLASS}>
+              <Select id="productId" name="productId" defaultValue="">
                 <option value="">— sem produto —</option>
                 {products.map((p) => (
                   <option key={p.id} value={p.id}>{p.name}</option>
                 ))}
-              </select>
+              </Select>
             </Field>
 
             <Field label="Assessor" htmlFor="advisorId">
-              <select
+              <Select
                 id="advisorId"
                 name="advisorId"
                 defaultValue={defaultAdvisorId ?? ""}
-                className={SELECT_CLASS}
               >
                 <option value="">— sem assessor —</option>
                 {advisors.map((a) => (
                   <option key={a.id} value={a.id}>{a.name}</option>
                 ))}
-              </select>
+              </Select>
             </Field>
 
             {state.error ? (
               <p className="text-[12px] text-[var(--danger)]">{state.error}</p>
             ) : null}
+            </div>
 
-            <div className="flex justify-end gap-2 pt-2 border-t border-[var(--border)]">
+            <div className="flex justify-end gap-2 border-t border-[var(--border)] bg-[var(--bg-surface-subtle)] px-5 py-3">
               <Dialog.Close asChild>
                 <Button type="button" variant="ghost">Cancelar</Button>
               </Dialog.Close>

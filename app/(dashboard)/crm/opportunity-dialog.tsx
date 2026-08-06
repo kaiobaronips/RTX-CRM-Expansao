@@ -5,10 +5,8 @@ import { useFormStatus } from "react-dom";
 import * as Dialog from "@radix-ui/react-dialog";
 import { Field, Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { Select } from "@/components/ui/select";
 import { createOpportunity, type CrmActionState } from "./actions";
-
-const SELECT_CLASS =
-  "h-9 w-full px-3 bg-[var(--bg-surface)] border border-[var(--border-strong)] text-[14px] focus:outline-none focus-visible:outline-2 focus-visible:outline-[var(--accent)] focus-visible:-outline-offset-1";
 
 const INITIAL_STATE: CrmActionState = {};
 
@@ -45,24 +43,27 @@ export function OpportunityDialog({ leads, branches }: Props) {
       </Dialog.Trigger>
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 bg-black/50" />
-        <Dialog.Content className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[480px] max-w-[95vw] max-h-[85vh] overflow-y-auto bg-[var(--bg-surface)] border border-[var(--border-strong)] p-6">
-          <Dialog.Title className="text-[16px] font-semibold text-[var(--text)] mb-4">
-            Nova Oportunidade
-          </Dialog.Title>
-          <Dialog.Description className="sr-only">
-            Cria uma oportunidade no funil a partir de um lead existente, na etapa inicial.
-          </Dialog.Description>
+        <Dialog.Content className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[480px] max-w-[95vw] border border-[var(--border-strong)] rounded-[2px] bg-[var(--bg-surface)] p-0">
+          <form action={formAction} className="flex flex-col">
+            <div className="border-b border-[var(--border)] px-5 py-4">
+              <Dialog.Title className="text-[18px] font-normal leading-6 text-[var(--text)]">
+                Nova Oportunidade
+              </Dialog.Title>
+              <Dialog.Description className="sr-only">
+                Cria uma oportunidade no funil a partir de um lead existente, na etapa inicial.
+              </Dialog.Description>
+            </div>
 
-          <form action={formAction} className="flex flex-col gap-4">
+            <div className="flex flex-col gap-4 px-5 py-5">
             <Field label="Lead" htmlFor="leadId">
-              <select id="leadId" name="leadId" required defaultValue="" className={SELECT_CLASS}>
+              <Select id="leadId" name="leadId" required defaultValue="">
                 <option value="" disabled>Selecione…</option>
                 {leads.map((l) => (
                   <option key={l.id} value={l.id}>
                     {l.full_name} ({branchNameById.get(l.branch_id) ?? "—"})
                   </option>
                 ))}
-              </select>
+              </Select>
             </Field>
 
             <Field label="Valor potencial (R$)" htmlFor="potentialValue">
@@ -83,8 +84,9 @@ export function OpportunityDialog({ leads, branches }: Props) {
             {state.error ? (
               <p className="text-[12px] text-[var(--danger)]">{state.error}</p>
             ) : null}
+            </div>
 
-            <div className="flex justify-end gap-2 pt-2 border-t border-[var(--border)]">
+            <div className="flex justify-end gap-2 border-t border-[var(--border)] bg-[var(--bg-surface-subtle)] px-5 py-3">
               <Dialog.Close asChild>
                 <Button type="button" variant="ghost">Cancelar</Button>
               </Dialog.Close>
