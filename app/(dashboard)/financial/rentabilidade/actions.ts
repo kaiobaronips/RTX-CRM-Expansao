@@ -8,6 +8,7 @@ import {
   updateInvestorReturn,
 } from "@/lib/data/investor-returns";
 import { COMPETENCE_RE } from "@/lib/formulas/months";
+import { parseNumberBR } from "@/lib/format-number";
 
 export type ReturnsActionState = {
   ok?: true;
@@ -44,7 +45,7 @@ export async function generateReturnsAction(
   if (branchIdRaw && !UUID_RE.test(branchIdRaw)) return { error: "Praça inválida." };
   const branchId = branchIdRaw || null;
 
-  const baseRatePct = Number(String(formData.get("baseRatePct") ?? "").replace(",", "."));
+  const baseRatePct = parseNumberBR(String(formData.get("baseRatePct") ?? ""));
   if (!Number.isFinite(baseRatePct) || baseRatePct < 0) {
     return { error: "Taxa base inválida." };
   }
@@ -80,7 +81,7 @@ export async function updateReturnAction(
   const id = String(formData.get("id") ?? "").trim();
   if (!UUID_RE.test(id)) return { error: "Lançamento inválido." };
 
-  const amount = Number(String(formData.get("amount") ?? "").replace(",", "."));
+  const amount = parseNumberBR(String(formData.get("amount") ?? ""));
   if (!Number.isFinite(amount) || amount < 0) return { error: "Valor inválido." };
 
   const disposition = String(formData.get("disposition") ?? "");
