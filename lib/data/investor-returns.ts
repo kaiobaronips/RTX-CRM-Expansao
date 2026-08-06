@@ -72,9 +72,13 @@ export async function generateCompetenceReturns(
           from public.investors
           where status = 'active'`;
 
-    const existing = await tx`
-      select investor_id from public.investor_returns
-      where competence = ${input.competence}`;
+    const existing = input.branchId
+      ? await tx`
+          select investor_id from public.investor_returns
+          where competence = ${input.competence} and branch_id = ${input.branchId}`
+      : await tx`
+          select investor_id from public.investor_returns
+          where competence = ${input.competence}`;
     const already = new Set(existing.map((r) => r.investor_id as string));
 
     let created = 0;
