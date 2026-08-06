@@ -3,8 +3,9 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { signOut } from "@/app/login/actions";
+import type { RoleName } from "@/lib/auth/session";
 import { AccountMenu } from "./account-menu";
-import { NAV_ITEMS } from "./nav-items";
+import { navItemsForRole } from "./nav-items";
 
 const ROLE_LABELS: Record<string, string> = {
   admin: "Administrador",
@@ -14,11 +15,12 @@ const ROLE_LABELS: Record<string, string> = {
 
 type Props = {
   profileName: string;
-  profileRole: string;
+  profileRole: RoleName;
 };
 
 export function Sidebar({ profileName, profileRole }: Props) {
   const pathname = usePathname();
+  const navItems = navItemsForRole(profileRole);
 
   return (
     <aside className="w-[256px] shrink-0 h-screen sticky top-0 flex flex-col bg-[var(--bg-sidebar)] print:hidden">
@@ -31,7 +33,7 @@ export function Sidebar({ profileName, profileRole }: Props) {
 
       <nav className="flex-1 overflow-y-auto py-2">
         <ul>
-          {NAV_ITEMS.map((item) => {
+          {navItems.map((item) => {
             if (!item.enabled) {
               return (
                 <li key={item.href}>
